@@ -1,0 +1,322 @@
+{
+ "E1a corrected clean": {
+  "IntI": 0.17,
+  "sub": 0.95,
+  "TapI": 0.42,
+  "verdicts": {
+   "support": 2,
+   "inconclusive": 10
+  },
+  "n_cues": 12,
+  "beats_sub": 12,
+  "kept": 26,
+  "kept_ratio": 0.87,
+  "n_IntI": [
+   21,
+   31
+  ]
+ },
+ "E1a corrected mean": {
+  "IntI": 0.17,
+  "sub": 0.93,
+  "TapI": 0.42,
+  "verdicts": {
+   "support": 1,
+   "inconclusive": 11
+  },
+  "n_cues": 12,
+  "beats_sub": 12,
+  "kept": 18,
+  "kept_ratio": 0.91,
+  "n_IntI": [
+   22,
+   33
+  ]
+ },
+ "E1a planned clean": {
+  "IntI": 0.0,
+  "sub": 1.0,
+  "TapI": 1.0,
+  "verdicts": {
+   "inconclusive": 4,
+   "support": 8
+  },
+  "n_cues": 12,
+  "beats_sub": 11,
+  "kept": 38,
+  "kept_ratio": 1.03,
+  "n_IntI": [
+   62,
+   79
+  ]
+ },
+ "E1a planned mean": {
+  "IntI": 0.67,
+  "sub": 1.0,
+  "TapI": 1.0,
+  "verdicts": {
+   "inconclusive": 6,
+   "refuted": 1,
+   "support": 5
+  },
+  "n_cues": 12,
+  "beats_sub": 9,
+  "kept": 70,
+  "kept_ratio": 0.99,
+  "n_IntI": [
+   69,
+   79
+  ]
+ },
+ "order E clean": {
+  "allI_1": 0.0,
+  "allI_phase4": 0.0,
+  "allI_rand4": 0.0,
+  "allI_phase8": 0.86,
+  "allI_rand8": 0.0,
+  "phase8 lost by cue": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6
+  ],
+  "phase8 ratio by cue": [
+   0.81,
+   0.86,
+   0.88,
+   0.91,
+   0.93,
+   0.93,
+   0.98
+  ],
+  "wins8": 12
+ },
+ "order E mean": {
+  "allI_1": 0.0,
+  "allI_phase4": 0.0,
+  "allI_rand4": 0.0,
+  "allI_phase8": 0.86,
+  "allI_rand8": 0.0,
+  "phase8 lost by cue": [
+   4,
+   0,
+   0,
+   0,
+   0,
+   3,
+   6
+  ],
+  "phase8 ratio by cue": [
+   0.86,
+   0.87,
+   0.88,
+   0.9,
+   0.92,
+   0.94,
+   0.99
+  ],
+  "wins8": 12
+ },
+ "order output clean": {
+  "allI_1": 0.0,
+  "allI_phase4": 0.86,
+  "allI_rand4": 0.0,
+  "allI_phase8": 0.93,
+  "allI_rand8": 0.0,
+  "phase8 lost by cue": [
+   4,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2
+  ],
+  "phase8 ratio by cue": [
+   0.9,
+   1.01,
+   0.97,
+   0.97,
+   0.96,
+   0.96,
+   0.99
+  ],
+  "wins8": 12
+ },
+ "order output mean": {
+  "allI_1": 0.0,
+  "allI_phase4": 0.71,
+  "allI_rand4": 0.0,
+  "allI_phase8": 0.93,
+  "allI_rand8": 0.0,
+  "phase8 lost by cue": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   1,
+   4
+  ],
+  "phase8 ratio by cue": [
+   0.92,
+   0.93,
+   0.93,
+   0.94,
+   0.95,
+   0.96,
+   0.99
+  ],
+  "wins8": 12
+ },
+ "spectral clean": {
+  "IntI": 0.14,
+  "sub": 0.93,
+  "TapI": 0.43,
+  "allI_1": 0.0,
+  "phase4": 0.0,
+  "rand4": 0.0,
+  "phase8": 0.86,
+  "rand8": 0.0,
+  "phase8 lost by cue": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   5
+  ],
+  "phase8 ratio by cue": [
+   0.76,
+   0.86,
+   0.88,
+   0.91,
+   0.93,
+   0.93,
+   0.98
+  ],
+  "intact within 10% by cue": [
+   4,
+   12,
+   12,
+   12,
+   12,
+   12,
+   12
+  ],
+  "wins8": 12,
+  "wins IntI<sub": 12
+ },
+ "spectral mean": {
+  "IntI": 0.14,
+  "sub": 0.89,
+  "TapI": 0.43,
+  "allI_1": 0.0,
+  "phase4": 0.0,
+  "rand4": 0.0,
+  "phase8": 0.86,
+  "rand8": 0.0,
+  "phase8 lost by cue": [
+   4,
+   0,
+   0,
+   0,
+   0,
+   2,
+   5
+  ],
+  "phase8 ratio by cue": [
+   0.86,
+   0.87,
+   0.88,
+   0.9,
+   0.92,
+   0.94,
+   0.99
+  ],
+  "intact within 10% by cue": [
+   12,
+   12,
+   12,
+   12,
+   12,
+   12,
+   12
+  ],
+  "wins8": 12,
+  "wins IntI<sub": 12
+ },
+ "spectral full": {
+  "IntI": 0.21,
+  "sub": 0.88,
+  "TapI": 0.57,
+  "allI_1": 0.0,
+  "phase4": 0.0,
+  "rand4": 0.0,
+  "phase8": 1.0,
+  "rand8": 0.0,
+  "phase8 lost by cue": [
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "phase8 ratio by cue": [
+   0.8,
+   0.85,
+   0.88,
+   0.91,
+   0.93,
+   0.95,
+   0.99
+  ],
+  "intact within 10% by cue": [
+   12,
+   12,
+   12,
+   12,
+   12,
+   12,
+   12
+  ],
+  "wins8": 12,
+  "wins IntI<sub": 12
+ },
+ "E2 clean": {
+  "cos": 0.45,
+  "wrong_group": -0.17,
+  "shift_median": 0.07,
+  "sinusoid": 0.88,
+  "gain_ratio": 6.8,
+  "published": {
+   "partial": 3,
+   "refuted": 9
+  },
+  "own": [
+   "uninformative (gate failed)"
+  ],
+  "linear": 12
+ },
+ "E2 mean": {
+  "cos": 0.4,
+  "wrong_group": -0.17,
+  "shift_median": 0.07,
+  "sinusoid": 0.87,
+  "gain_ratio": 7.9,
+  "published": {
+   "partial": 3,
+   "refuted": 9
+  },
+  "own": [
+   "uninformative (gate failed)"
+  ],
+  "linear": 12
+ }
+}

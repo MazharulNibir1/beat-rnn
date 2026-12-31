@@ -1,0 +1,238 @@
+{
+ "matched": {
+  "arms": {
+   "EI-RNN": {
+    "networks": 8,
+    "not_analysed": 0,
+    "sustained_all_cues": 5,
+    "ringing_most_cues": 0,
+    "verdicts": {
+     "Hopf": 2,
+     "SNIC": 6
+    },
+    "laws": {
+     "finite": 2,
+     "log": 2,
+     "sqrt": 4
+    },
+    "err_trained": 0.053305321005453155,
+    "err_untrained": 0.05333059916210703,
+    "test_rmse": 0.12191236764192581,
+    "bank_slope": null
+   },
+   "HORN-1freq": {
+    "networks": 8,
+    "not_analysed": 0,
+    "sustained_all_cues": 0,
+    "ringing_most_cues": 0,
+    "verdicts": {
+     "Hopf": 2,
+     "unresolved": 6
+    },
+    "laws": {
+     "finite": 5,
+     "undetermined": 3
+    },
+    "err_trained": 0.45592696233266083,
+    "err_untrained": 0.4688391886636755,
+    "test_rmse": 0.11853884533047676,
+    "bank_slope": null
+   },
+   "HORN-norec": {
+    "networks": 0,
+    "not_analysed": 8,
+    "sustained_all_cues": 0,
+    "ringing_most_cues": 0,
+    "verdicts": {},
+    "laws": {},
+    "err_trained": null,
+    "err_untrained": null,
+    "test_rmse": null,
+    "bank_slope": null
+   },
+   "HORN-pos": {
+    "networks": 8,
+    "not_analysed": 0,
+    "sustained_all_cues": 5,
+    "ringing_most_cues": 0,
+    "verdicts": {
+     "Hopf": 2,
+     "other finite": 2,
+     "unresolved": 4
+    },
+    "laws": {
+     "finite": 4,
+     "undetermined": 4
+    },
+    "err_trained": 0.008170945423506382,
+    "err_untrained": 0.026615344935744856,
+    "test_rmse": 0.11795923858880997,
+    "bank_slope": 0.6807681263766734
+   },
+   "HORN-v": {
+    "networks": 8,
+    "not_analysed": 0,
+    "sustained_all_cues": 0,
+    "ringing_most_cues": 1,
+    "verdicts": {
+     "Hopf": 2,
+     "other finite": 4,
+     "unresolved": 2
+    },
+    "laws": {
+     "finite": 8
+    },
+    "err_trained": 0.12579943611754008,
+    "err_untrained": 0.09516555929605303,
+    "test_rmse": 0.10306846722960472,
+    "bank_slope": 0.4227768288157612
+   },
+   "HORN-v_n250": {
+    "networks": 8,
+    "not_analysed": 0,
+    "sustained_all_cues": 0,
+    "ringing_most_cues": 2,
+    "verdicts": {
+     "other finite": 4,
+     "unresolved": 4
+    },
+    "laws": {
+     "finite": 7,
+     "undetermined": 1
+    },
+    "err_trained": null,
+    "err_untrained": 0.20101028750032787,
+    "test_rmse": 0.11712977662682533,
+    "bank_slope": 0.5478250511762773
+   },
+   "HORN": {
+    "networks": 8,
+    "not_analysed": 0,
+    "sustained_all_cues": 3,
+    "ringing_most_cues": 0,
+    "verdicts": {
+     "unresolved": 8
+    },
+    "laws": {
+     "finite": 8
+    },
+    "err_trained": 0.39850422874607005,
+    "err_untrained": 0.4471312894986806,
+    "test_rmse": 0.11245396733283997,
+    "bank_slope": 0.7980453993187692
+   },
+   "HORN_n250": {
+    "networks": 8,
+    "not_analysed": 0,
+    "sustained_all_cues": 3,
+    "ringing_most_cues": 0,
+    "verdicts": {
+     "Hopf": 1,
+     "unresolved": 7
+    },
+    "laws": {
+     "finite": 7,
+     "undetermined": 1
+    },
+    "err_trained": 0.24958282621155103,
+    "err_untrained": 0.2906334428018015,
+    "test_rmse": 0.11423423886299133,
+    "bank_slope": 0.712094403422904
+   },
+   "tanh-RNN": {
+    "networks": 8,
+    "not_analysed": 0,
+    "sustained_all_cues": 7,
+    "ringing_most_cues": 0,
+    "verdicts": {
+     "Hopf": 6,
+     "no onset in range": 1,
+     "other finite": 1
+    },
+    "laws": {
+     "finite": 7,
+     "none": 1
+    },
+    "err_trained": 0.05837623344799303,
+    "err_untrained": 0.05831045216285091,
+    "test_rmse": 0.12322676181793213,
+    "bank_slope": null
+   }
+  },
+  "hypotheses": {
+   "H1a (primary) HORN's beat is self-sustained": "mixed",
+   "H1b (primary) HORN-v does not use the merging route": "supported",
+   "H1b references, SNIC count": "{'EI-RNN': 6, 'tanh-RNN': 0, 'HORN-pos': 0}",
+   "H1c HORN's period is finite at onset": "supported",
+   "H1d tempo is tuned, not picked": "mixed"
+  }
+ },
+ "best": {
+  "arms": {
+   "EI-RNN": {
+    "networks": 8,
+    "not_analysed": 0,
+    "sustained_all_cues": 8,
+    "ringing_most_cues": 0,
+    "verdicts": {
+     "Hopf": 1,
+     "SNIC": 2,
+     "unresolved": 5
+    },
+    "laws": {
+     "finite": 2,
+     "sqrt": 2,
+     "undetermined": 4
+    },
+    "err_trained": 0.02657392273137993,
+    "err_untrained": 0.026511682099594314,
+    "test_rmse": 0.05278283357620239,
+    "bank_slope": null
+   },
+   "HORN-v": {
+    "networks": 8,
+    "not_analysed": 0,
+    "sustained_all_cues": 0,
+    "ringing_most_cues": 0,
+    "verdicts": {
+     "unresolved": 8
+    },
+    "laws": {
+     "finite": 7,
+     "undetermined": 1
+    },
+    "err_trained": 0.13493452300393471,
+    "err_untrained": 0.11603729933708107,
+    "test_rmse": 0.053087105974555016,
+    "bank_slope": 0.2205085479625265
+   },
+   "HORN": {
+    "networks": 8,
+    "not_analysed": 0,
+    "sustained_all_cues": 6,
+    "ringing_most_cues": 0,
+    "verdicts": {
+     "Hopf": 1,
+     "no onset in range": 2,
+     "unresolved": 5
+    },
+    "laws": {
+     "finite": 4,
+     "none": 2,
+     "undetermined": 2
+    },
+    "err_trained": 0.0694491743648476,
+    "err_untrained": 0.19836074083606892,
+    "test_rmse": 0.04996447265148163,
+    "bank_slope": 0.6900441221414133
+   }
+  },
+  "hypotheses": {
+   "H1a (primary) HORN's beat is self-sustained": "supported",
+   "H1b (primary) HORN-v does not use the merging route": "not testable",
+   "H1b references, SNIC count": "{'EI-RNN': 2}; no reference shows SNIC in most seeds, so 'avoided' cannot be claimed",
+   "H1c HORN's period is finite at onset": "not testable",
+   "H1d tempo is tuned, not picked": "not testable"
+  }
+ }
+}

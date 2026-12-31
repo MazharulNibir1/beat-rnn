@@ -1,0 +1,734 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>beat-rnn: how a recurrent network keeps a beat</title>
+<meta name="description" content="Reproduction and extension of Zemlianova, Bose and Rinzel (2024): a recurrent neural network that keeps a beat, and the small model that explains it.">
+<style>:root{color-scheme:light;
+--bg:#ffffff;--bg2:#f5f5f7;--surface:#f5f5f7;--ink:#1d1d1f;--ink2:#6e6e73;--line:#d2d2d7;--grid:#e8e8ed;--accent:#0071e3;--link:#0066cc;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;
+--good:#0b7a2a;--goodbg:#e3f3e7;--warn:#8a5a00;--warnbg:#fbefd2;--bad:#b3261e;--badbg:#fbe4e2;--neutral:#55555a;--neutralbg:#e8e8ed;
+--gooddot:#1faa4b;--warndot:#f2a600;--baddot:#e5484d;--neutraldot:#a1a1a6;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif}
+.dark{color-scheme:dark;
+--bg:#000000;--bg2:#161617;--surface:#161617;--ink:#f5f5f7;--ink2:#a1a1a6;--line:#424245;--grid:#2a2a2d;--accent:#2997ff;--link:#2997ff;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;
+--good:#5fd07a;--goodbg:#12301c;--warn:#f0c060;--warnbg:#3a2c0c;--bad:#ff8a80;--badbg:#3d1614;--neutral:#c7c7cc;--neutralbg:#2a2a2d;
+background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 var(--font);letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+::selection{background:#0071e3;color:#fff}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1020px;margin:0 auto;padding:0 22px}
+.narrow{max-width:700px;margin-left:auto;margin-right:auto}
+
+/* local nav */
+nav.top{position:sticky;top:0;z-index:30;background:rgba(22,22,23,.78);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:#f5f5f7}
+nav.top .wrap{display:flex;gap:26px;align-items:center;height:52px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+nav.top .wrap::-webkit-scrollbar{display:none}
+nav.top a{color:#d2d2d7;font-size:12.5px;letter-spacing:0}
+nav.top a:hover{color:#fff;text-decoration:none}
+nav.top .brand{font-size:21px;font-weight:600;color:#f5f5f7;letter-spacing:-.01em}
+nav.top .sp{flex:1}
+nav.top a.cta{background:#0071e3;color:#fff;border-radius:980px;padding:5px 13px;font-size:12.5px}
+nav.top a.cta:hover{background:#0077ed}
+
+/* hero */
+header.hero{position:relative;background:#000;color:#f5f5f7;overflow:hidden;min-height:min(880px,96vh);display:flex;flex-direction:column;text-align:center}
+header.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+header.hero canvas:active{cursor:grabbing}
+header.hero .copy{position:relative;pointer-events:none;padding:64px 22px 0;max-width:900px;margin:0 auto}
+header.hero .copy a,header.hero .copy button{pointer-events:auto}
+header.hero h1{font-size:clamp(40px,7.2vw,80px);line-height:1.05;font-weight:600;letter-spacing:-.022em;margin:0 0 16px;text-wrap:balance}
+header.hero p.lead{font-size:clamp(19px,2.3vw,26px);line-height:1.25;color:#a1a1a6;font-weight:400;margin:0 auto 26px;max-width:680px;text-wrap:balance}
+header.hero .hint{position:absolute;left:0;right:0;bottom:22px;font-size:12.5px;color:#86868b;pointer-events:none}
+header.hero .caption{position:absolute;left:0;right:0;bottom:46px;font-size:14px;color:#a1a1a6;pointer-events:none;padding:0 22px}
+.links{display:flex;flex-wrap:wrap;gap:14px 26px;justify-content:center;align-items:center}
+.links a.primary,.btn-pill{display:inline-block;background:#0071e3;color:#fff;border-radius:980px;padding:11px 22px;font-size:17px;border:0;cursor:pointer;font-family:inherit}
+.links a.primary:hover,.btn-pill:hover{background:#0077ed;text-decoration:none}
+.links a:not(.primary),a.more{font-size:17px;color:var(--link);display:inline-flex;align-items:center;gap:5px}
+header.hero .links a:not(.primary){color:#2997ff}
+.links a:not(.primary)::after,a.more::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-top:1.6px solid currentColor;transform:rotate(45deg);margin-top:1px}
+
+/* bands */
+section{padding:clamp(70px,10vw,124px) 0;background:var(--bg)}
+section.gray{background:var(--bg2);--surface:#ffffff}
+section.dark{--surface:#161617}
+section h2{font-size:clamp(32px,5vw,56px);line-height:1.07;font-weight:600;letter-spacing:-.018em;margin:0 auto 14px;text-align:center;max-width:860px;text-wrap:balance}
+section p.sub{font-size:clamp(19px,2vw,24px);line-height:1.3;color:var(--ink2);margin:0 auto 12px;text-align:center;max-width:700px;text-wrap:balance}
+section h3{font-size:clamp(24px,3vw,32px);line-height:1.13;font-weight:600;letter-spacing:-.012em;margin:0 0 10px;text-wrap:balance}
+section h4{font-size:19px;font-weight:600;margin:22px 0 6px}
+p{margin:0 0 14px}
+.label{font-size:14px;font-weight:600;color:var(--ink2);margin:0 0 8px}
+.block{margin-top:clamp(40px,6vw,72px)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,64px);align-items:center}
+.split.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+@media (max-width:820px){.split,.split.flip{grid-template-columns:minmax(0,1fr)}}
+
+/* big statistics */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:34px 28px;margin:clamp(34px,5vw,60px) 0 0;text-align:center}
+.stat .num{font-size:clamp(44px,6vw,64px);font-weight:600;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .num small{font-size:.5em;font-weight:600;color:var(--ink2);letter-spacing:0}
+.stat .lab{font-size:15px;line-height:1.35;color:var(--ink2);margin:8px auto 0;max-width:230px}
+
+/* cards */
+.card{background:var(--surface);border-radius:22px;padding:clamp(22px,4vw,44px);margin:22px 0}
+.card>:last-child{margin-bottom:0}
+.verdict{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 6px;font-size:17px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:980px;padding:2px 11px;font-size:13.5px;font-weight:600;white-space:nowrap;letter-spacing:0}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.pill.good{background:var(--goodbg);color:var(--good)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.neutral{background:var(--neutralbg);color:var(--neutral)}
+.caveat{font-size:15px;color:var(--ink2);margin-top:12px}
+.caveat b{color:var(--ink)}
+.note{font-size:14px;color:var(--ink2)}
+
+/* disclosure */
+details.more{margin:16px 0 0}
+details.more>summary{list-style:none;cursor:pointer;color:var(--link);font-size:17px;display:inline-flex;align-items:center;gap:7px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .25s cubic-bezier(.16,1,.3,1)}
+details.more[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+details.more>div{padding-top:14px}
+
+table.t{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+table.t th,table.t td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-weight:600;color:var(--ink2);font-size:13px}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
+.scroll{overflow-x:auto}
+
+/* controls */
+.tabs{display:inline-flex;gap:2px;flex-wrap:wrap;margin:10px 0;background:var(--neutralbg);border-radius:20px;padding:3px}
+.tabs button{border:0;background:transparent;color:var(--ink);border-radius:980px;padding:6px 16px;font:14px var(--font);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.dark .tabs button[aria-pressed="true"]{background:#48484a}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 28px;margin:14px 0}
+.controls label{font-size:14px;color:var(--ink2);display:block}
+.controls label b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.controls input[type=range]{width:100%;accent-color:var(--accent);margin-top:6px}
+.controls button,.btn{border:0;background:var(--neutralbg);color:var(--ink);border-radius:980px;padding:7px 15px;font:14px var(--font);cursor:pointer}
+.readout{font-size:clamp(28px,4vw,40px);font-weight:600;letter-spacing:-.015em;font-variant-numeric:tabular-nums;line-height:1.1}
+.readout small{font-size:15px;font-weight:400;color:var(--ink2);letter-spacing:0;display:block;margin-top:4px}
+
+/* charts */
+figure.kit{margin:18px 0;background:var(--surface);border-radius:22px;padding:22px 24px 14px;position:relative}
+.card figure.kit{background:transparent;padding:0;border-radius:0;margin:14px 0 0}
+figure.kit .kt{font-weight:600;font-size:19px;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+figure.kit .ks{font-size:14px;color:var(--ink2);margin-top:4px}
+figure.kit .kl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink);margin:10px 0 2px}
+figure.kit .kl span{display:inline-flex;align-items:center;gap:6px;cursor:default}
+figure.kit .kl i{width:10px;height:10px;border-radius:50%;display:inline-block}
+figure.kit svg{display:block;width:100%;height:auto;overflow:visible}
+figure.kit svg text{fill:var(--ink2);font-size:12px;font-family:var(--font);letter-spacing:0}
+figure.kit svg text.lab{fill:var(--ink)}
+figure.kit .kfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+figure.kit .kfoot small{color:var(--ink2);font-size:12.5px;min-width:0;overflow-wrap:anywhere}
+figure.kit .kfoot button{border:0;background:none;color:var(--link);font:13px var(--font);cursor:pointer;padding:2px 0;white-space:nowrap;flex:none}
+figure.kit .ktable{display:none;margin-top:8px}
+figure.kit.showtable .ktable{display:block}
+.ktip{position:fixed;z-index:50;pointer-events:none;background:rgba(29,29,31,.94);color:#f5f5f7;border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.35;max-width:290px;opacity:0;transition:opacity .08s;box-shadow:0 6px 24px rgba(0,0,0,.22)}
+.ktip b{font-weight:600}
+
+/* architecture diagram */
+.arch{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(18px,3vw,40px);align-items:center;margin-top:clamp(30px,5vw,56px)}
+@media (max-width:820px){.arch{grid-template-columns:minmax(0,1fr)}}
+.arch svg{width:100%;height:auto;display:block;overflow:visible}
+.arch .node{cursor:pointer;outline:none}
+.arch .node rect,.arch .node circle{fill:var(--surface);stroke:var(--line);stroke-width:1.2;transition:fill .25s,stroke .25s,stroke-width .25s}
+.arch .node.grp rect{fill:none;stroke-dasharray:5 5}
+.arch .node:hover rect,.arch .node:hover circle{stroke:var(--accent)}
+.arch .node.on rect,.arch .node.on circle{stroke:var(--accent);stroke-width:2.4;fill:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.arch .node.grp.on rect{fill:color-mix(in srgb,var(--accent) 6%,transparent)}
+.arch .node:focus-visible rect,.arch .node:focus-visible circle{stroke:var(--accent);stroke-width:2.4}
+.arch .node text{fill:var(--ink);font:600 15px var(--font);pointer-events:none;letter-spacing:-.005em}
+.arch .node text.sub{fill:var(--ink2);font:400 12px var(--font);letter-spacing:0}
+.arch .edge{fill:none;stroke-width:1.8;opacity:.9;transition:opacity .25s}
+.arch .ehead{transition:opacity .25s}
+.arch.focus .edge:not(.on),.arch.focus .ehead:not(.on){opacity:.42}.arch .edge.on{stroke-width:2.6}
+.arch .edge.flow{stroke:var(--ink2)}.arch .edge.excite{stroke:var(--s1)}.arch .edge.inhibit{stroke:var(--s8)}
+.arch .ehead.flow{fill:var(--ink2)}.arch .ehead.excite{fill:var(--s1)}.arch .ehead.inhibit{fill:var(--s8)}
+.arch .elabel{fill:var(--ink2);font:400 12px var(--font)}
+.arch .panel{min-height:210px}
+.arch .panel .role{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:6px}
+.arch .panel h3{margin:0 0 10px}
+.arch .panel p{color:var(--ink2);font-size:17px;margin:0 0 10px}
+.arch .panel p.here{font-size:15px;color:var(--ink)}
+.arch .panel .step{font-size:13px;color:var(--ink2);margin-top:16px;display:flex;gap:10px;align-items:center}
+.arch .panel .step button{border:0;background:var(--neutralbg);color:var(--ink);border-radius:50%;width:32px;height:32px;cursor:pointer;display:grid;place-items:center;padding:0}
+.arch .panel .step button::before{content:"";width:7px;height:7px;border-right:1.8px solid currentColor;border-top:1.8px solid currentColor;transform:translateX(-1.5px) rotate(45deg)}
+.arch .panel .step button.prev::before{transform:translateX(1.5px) rotate(225deg)}
+.arch .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:8px}
+.arch .legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+
+/* verdict strip */
+.strip{margin:clamp(28px,4vw,48px) auto 0;max-width:820px;text-align:center}
+.strip .dots{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.strip .dots button{width:30px;height:30px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--neutraldot);transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s}
+.strip .dots button.good{background:var(--gooddot)}.strip .dots button.warn{background:var(--warndot)}.strip .dots button.bad{background:var(--baddot)}
+.strip .dots button:hover{transform:scale(1.18)}
+.strip .dots button.on{transform:scale(1.18);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+section.gray .strip .dots button.on{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--ink)}
+.strip .key{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:13.5px;color:var(--ink2);margin-top:16px}
+.strip .key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.strip .say{margin:22px auto 0;max-width:640px;min-height:92px}
+.strip .say .what{font-size:19px;font-weight:600;line-height:1.3;text-wrap:balance}
+.strip .say .got{font-size:15px;color:var(--ink2);margin-top:6px}
+
+footer{padding:34px 0 60px;background:var(--bg2);color:var(--ink2);font-size:12.5px;line-height:1.5}
+footer p{margin:0 0 8px}
+@media (max-width:600px){body{font-size:16px}table.t{font-size:13px}.pill{white-space:normal;border-radius:12px}figure.kit{padding:18px 16px 12px;border-radius:18px}.card{border-radius:18px}nav.top a:not(.brand):not(.cta){display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media (max-width:820px){.arch>div:first-child{overflow-x:auto;-webkit-overflow-scrolling:touch}.arch svg{min-width:560px}}
+
+.striplab{text-align:center;font-size:14px;font-weight:600;color:var(--ink2);margin:clamp(30px,4vw,48px) 0 0}
+.striplab+div.strip{margin-top:14px}
+#limits ul{list-style:none;padding:0;margin:34px 0 0}#limits li{padding:14px 0;border-top:1px solid var(--line);color:var(--ink2)}#limits li b{color:var(--ink);font-weight:600}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+</style></head><body>
+<nav class="top"><div class="wrap"><a class="brand" href="#">beat-rnn</a><span class="sp"></span><a href="#architecture">Architecture</a><a href="#try">Try it</a><a href="#reproduction">Reproduction</a><a href="#extensions">Experiments</a><a href="#limits">Limits</a><a class="cta" href="https://github.com/MazharulNibir1/beat-rnn">Code</a></div></nav>
+<header class="hero"><canvas id="hero" aria-label="Nested loops in three dimensions, one per tempo, with a bright point running round one loop and flashing on each beat"></canvas>
+<div class="copy"><h1>Keeping the beat.</h1><p class="lead">A network that taps on after the metronome stops, rebuilt from scratch: 15 of 25 published claims held.</p><div class="links"><a class="primary" href="https://github.com/MazharulNibir1/beat-rnn">Code on GitHub</a><a href="https://doi.org/10.1038/s41598-024-77849-x">Read the paper</a></div></div>
+<div class="caption">Illustrative: each ring is the paper's three-variable model at one tempo, computed live. Wide rings beat slowly.</div><div class="hint">Drag to rotate</div></header>
+
+<section id="architecture"><div class="wrap"><h2>One input sets the tempo.</h2><p class="sub">A constant cue tells 500 units how fast to tap. Select any part.</p><div id="arch"></div></div></section>
+
+<section id="try" class="gray"><div class="wrap"><h2>Turn the cue.</h2><p class="sub">An illustrative toy: the paper's small model, solved live.</p>
+<div class="block"><div class="split flip"><div><div class="chart" id="demo"></div></div><div><div class="readout" id="ro">&nbsp;<small>&nbsp;</small></div>
+<div class="controls"><label>Cue <b id="cv"></b><input id="cue" type="range" min="-0.2" max="2" step="0.005" value="0.5"></label><label>Slowness of z <b id="tv"></b><input id="tz" type="range" min="4" max="60" step="0.5" value="50"></label></div>
+<div class="presets"><button type="button" class="btn" data-cue="0.1">Too low</button><button type="button" class="btn" data-cue="0.195">Just started</button><button type="button" class="btn" data-cue="0.5">Middle</button><button type="button" class="btn" data-cue="1.7">Too high</button></div>
+<p class="caveat">The beat appears near cue 0.19, very slow, then speeds up. Make z faster and it dies.</p></div></div></div></div></section>
+
+<section id="reproduction"><div class="wrap"><h2>Twenty-five claims. Fifteen held.</h2><p class="sub">The small model reproduces; the trained networks keep time but are wired differently.</p>
+<p class="striplab">The three-variable model: 12 claims</p><div id="strip1"></div>
+<p class="striplab">The trained networks: 13 claims</p><div id="strip2"></div>
+<div class="stats"><div class="stat"><div class="num">12<small> / 12</small></div><div class="lab">networks learned the task (Adam optimiser)</div></div><div class="stat"><div class="num">0.7<small>%</small></div><div class="lab">median timing error, seven tempos</div></div><div class="stat"><div class="num">0<small> / 5</small></div><div class="lab">learned it with the paper's optimiser (SGD)</div></div></div>
+<div class="block"><div class="chart" id="c_freq"></div></div>
+<div class="block"><div class="chart" id="c_groups"></div></div>
+<div class="narrow"><details class="more"><summary>Full scorecard and the fragile onset</summary><div>
+<p>Pass rules were written before anything was run. The authors' code is not public, so everything was rebuilt from the paper. With SGD the validation error stayed at 0.331 against a target of 0.13, so the other 12 network claims were not testable under SGD. Several of the paper's training settings are unstated, so this does not show that its training fails.</p>
+<div class="scroll"><table class="t">
+<tr><th>Model claim</th><th>Paper</th><th>Here</th><th>Verdict</th></tr>
+<tr><td>M1 Fast end (Hopf point)</td><td>1.57</td><td>1.581</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>M2 Onset of rhythm</td><td>0.19</td><td>0.190</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>M3 Two-variable onset, Hopf</td><td>0.07, 2.16</td><td>0.069, 2.164</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>M4 Smallest slow constant with rhythm</td><td>6.6 ms</td><td>6.55 ms</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>M5 Steady, rhythm, steady</td><td>yes</td><td>yes</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>M6 Periods at five cues (ms)</td><td>629, 113, 88, 78, 74</td><td>265, 112, 88, 78, 74</td><td><span class="pill warn">Partial</span></td></tr>
+<tr><td>M7 Frequency range</td><td>1 to 17 Hz</td><td>0.66 to 18.7 Hz</td><td><span class="pill warn">Partial</span></td></tr>
+<tr><td>M8 Three resting states, one stable</td><td>3 / 1</td><td>3 / 1</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>M9 x and y together, z later</td><td>yes</td><td>correlation 0.999, z 7 ms later</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>M10 Averaged weights give no tempo control</td><td>yes</td><td>yes; no rhythm at any cue tested</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>M11 Time step does not matter</td><td>yes</td><td>period changes 3.4 to 5.5%</td><td><span class="pill warn">Partial</span></td></tr>
+<tr><td>M12 Frozen z: three structures</td><td>yes</td><td>all three found</td><td><span class="pill good">Reproduced</span></td></tr>
+</table></div>
+<p class="note">M6 misses right next to the onset, where the period runs to infinity. The paper prints parameters to three decimals; resampling the rounded digits moves the onset between 0.11 and 0.30 (95% of 200 draws).</p>
+<div class="scroll"><table class="t">
+<tr><th>Network claim</th><th>Paper</th><th>Here (median of 12)</th><th>Verdict</th></tr>
+<tr><td>R1 Reaches the target error</td><td>0.13</td><td>12 of 12</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>R2 Keeps the trained tempos</td><td>yes</td><td>interval error 0.7%</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>R3 Works at untrained cues</td><td>0.18 to 0.95</td><td>0.16 to 1.04</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>R4 Group sizes</td><td>86, 14, 72, 28%</td><td>82, 18, 23, 77%</td><td><span class="pill bad">Not reproduced</span></td></tr>
+<tr><td>R5 Variance in 3 components</td><td>61%</td><td>99%</td><td><span class="pill bad">Not reproduced</span></td></tr>
+<tr><td>R6 Trajectory grows with period</td><td>yes</td><td>11 of 12</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>R7 Silencing pattern</td><td>rhythm survives without Int-E</td><td>rhythm at 7% of cues without Int-E</td><td><span class="pill bad">Not reproduced</span></td></tr>
+<tr><td>R8 Steady at low and high cue</td><td>yes</td><td>12 of 12</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>R9 Slow end: saddle-node onset</td><td>cue 0.18</td><td>near 0.16; amplitude part fails in all 12</td><td><span class="pill warn">Partial</span></td></tr>
+<tr><td>R10 Fast end: Hopf point</td><td>about 0.95</td><td>10 of 12, near 1.04</td><td><span class="pill good">Reproduced</span></td></tr>
+<tr><td>R11 Variance in the paper's plane</td><td>80, 85%</td><td>94, 96%</td><td><span class="pill bad">Not reproduced</span></td></tr>
+<tr><td>R12 Averaged weights (Tap-E onto itself)</td><td>8.95</td><td>1.01</td><td><span class="pill bad">Not reproduced</span></td></tr>
+<tr><td>R13 Inhibitory firing order steadier</td><td>yes</td><td>reversed (0.980 against 0.996)</td><td><span class="pill bad">Not reproduced</span></td></tr>
+</table></div>
+<p class="note"><b>Post hoc.</b> Measured from the excitatory peak, group sizes match the paper and the rhythm survives without Int-E at 98% of cues. Silencing Int-I still stops it in all 12, unlike the paper. These checks explain the verdicts and do not change them.</p>
+<p class="note"><b>The onset is fragile (post hoc).</b> Training noise leaves a small constant input of about 0.018. Networks that start slow beats the paper's way, without and with that input: 9 of 12 and 0 of 12 here; 6 of 8 and 8 of 8 in a second set trained with a different recipe.</p>
+</div></details></div>
+</div></section>
+
+<section id="extensions" class="gray"><div class="wrap"><h2>Beyond the paper.</h2><p class="sub">Predictions came first; later findings are marked post hoc.</p>
+
+<div class="card"><div class="split"><div><p class="label">Experiment A1</p><h3>Does firing order keep the beat?</h3><p>Each inhibitory unit got its group's average activity: same inhibition, no order.</p>
+<div class="verdict"><span class="pill neutral">No overall verdict</span><span>8 of 12 networks support; the rule needed 10.</span></div>
+<p class="caveat"><b>Caveat.</b> The grouping rule misfired; regrouped (post hoc), 10 of 12 are inconclusive.</p>
+<details class="more"><summary>Detail</summary><div><p class="note">Prediction: removing the order of Int-I (inhibitory units that fire between taps) stops the rhythm or speeds it by 20%, more than the same treatment of Tap-I. The planned Int-I group held 63 to 81% of inhibitory units. Regrouped, Int-I loses more than size-matched Tap-I subsets in 12 of 12, but all of Tap-I matters too. With the small training input added, the planned share of rhythms kept rises from 0 to 0.67.</p></div></details></div>
+<div><div id="t_a1"></div><div class="chart" id="c_a1"></div></div></div></div>
+
+<div class="card"><div class="split flip"><div><div id="t_a2"></div><div class="chart" id="c_a2"></div></div>
+<div><p class="label">Experiment A1, follow-up</p><h3>Is a rough order enough?</h3><p>All inhibitory units averaged within a few groups, ordered or random.</p>
+<div class="verdict"><span class="pill neutral">Exploratory, post hoc</span><span>Eight ordered groups keep most rhythms; random groups none.</span></div>
+<p class="caveat"><b>Caveat.</b> Designed after seeing data. Weakest at 2 Hz.</p></div></div></div>
+
+<div class="card"><div class="split"><div><p class="label">Experiment A2</p><h3>Can the small model predict a nudge?</h3><p>One group was pushed briefly; the shift in later beats was compared with the model's saved prediction.</p>
+<div class="verdict"><span class="pill neutral">No overall verdict</span><span>Similarity 0.45; 9 of 12 networks refuted, 3 partial.</span></div>
+<p class="caveat"><b>Caveat.</b> This tests transfer to differently wired networks, not the model's fit to its own.</p>
+<details class="more"><summary>Detail</summary><div><p class="note">Prediction: similarity of at least 0.8; below 0.5 refutes; a verdict needs 10 of 12. The primary test, a model built from each network's own averaged weights, was uninformative in 12 of 12: those models could not keep a beat. The published model is roughly right for Tap-E (about 0.8) and overstates shift sizes 7 to 10 times. Regrouped (post hoc): 11 refuted, 1 partial.</p></div></details></div>
+<div><div class="chart" id="c_a3"></div></div></div></div>
+
+<div class="card"><div class="split flip"><div><div class="chart" id="c_b1"></div></div>
+<div><p class="label">Experiment B1</p><h3>Who holds a tempo for 50 seconds?</h3><p>The paper's network type (EI-RNN) against oscillator networks (HORN, HORN-v): 16 new networks each, plan fixed in advance.</p>
+<div class="verdict"><span class="pill good">Supported</span><span>On tempo in 100% of trials, against 82% and 59%.</span></div>
+<p class="caveat"><b>Caveat.</b> Only under training noise. Four of 16 HORNs never lost the tempo.</p>
+<details class="more"><summary>Detail</summary><div><p class="note">A HORN unit is a damped oscillator (Effenberger et al. 2025, <a href="https://doi.org/10.1073/pnas.2412830122">PNAS</a>); HORN-v adds trainable position feedback. On tempo: main period within 10% of the requested one at 45 to 50 s after the pulses end; 35 trials per network. Prediction: a gap of at least 0.071. Holm p = 0.000016 and 6.7e-9. The types differ in more than oscillation, and none was trained to hold a beat for 50 s.</p></div></details></div></div></div>
+
+<div class="card"><div class="split"><div><p class="label">Experiment B1, secondary views</p><h3>When does the tempo slip?</h3><p>The same 48 networks in six time windows.</p>
+<div class="verdict"><span class="pill neutral">No verdict planned</span><span>Without noise the gap to HORN closes: 0.866 against 0.875.</span></div>
+<p class="caveat"><b>Caveat.</b> Without noise, 15 of 16 EI-RNNs lose 2 Hz.</p></div>
+<div><div id="t_b2"></div><div class="chart" id="c_b2"></div></div></div></div>
+
+<div class="card"><div class="split flip"><div><div class="chart" id="c_b3"></div></div>
+<div><p class="label">Experiment B2</p><h3>Do other networks start the beat the same way?</h3><p>Eight networks per type, tested for how the slowest beat is born.</p>
+<div class="verdict"><span class="pill warn">Unchecked</span><span>The paper's onset appears only in its own network type.</span></div>
+<p class="caveat"><b>Caveat.</b> Noise-free, not rechecked. With the training input, the reproduction's count falls from 9 to 0 of 12.</p>
+<details class="more"><summary>Planned verdicts</summary><div><div class="scroll"><table class="t">
+<tr><th>Hypothesis</th><th>Stopped early (main)</th><th>Fully trained</th></tr>
+<tr><td>H1a HORN's beat sustains itself</td><td><span class="pill warn">Mixed</span> 3 of 8</td><td><span class="pill good">Supported</span> 6 of 8</td></tr>
+<tr><td>H1b HORN-v avoids the paper's onset</td><td><span class="pill good">Supported</span> 0 of 8 use it</td><td><span class="pill neutral">Not testable</span></td></tr>
+<tr><td>H1c HORN's period finite at onset</td><td><span class="pill good">Supported</span> by the rule</td><td><span class="pill neutral">Not testable</span></td></tr>
+<tr><td>H1d HORN tunes its tempo</td><td><span class="pill warn">Mixed</span> slope 0.798</td><td><span class="pill neutral">Not testable</span></td></tr>
+</table></div><p class="note">Unchecked: the extra network types and the fully trained networks have not been rechecked with the training input or for false onsets. A post hoc check found H1c hollow: the HORN "onsets" were not the birth of a beat. The plain HORN's 8 onsets were all unresolved. A HORN without recurrence did not learn the task (0 of 8). After full training only 2 of 8 EI-RNNs still show the paper's onset.</p></div></details></div></div></div>
+</div></section>
+
+<section id="limits" class="dark"><div class="wrap narrow"><h2>What this does not show.</h2><p class="sub">Five limits.</p>
+<ul>
+<li><b>Not the authors' network.</b> Only their statements could be compared.</li>
+<li><b>Not their training method.</b> The main networks use Adam, not SGD.</li>
+<li><b>Not that slow beats always start the paper's way.</b> A tiny input changes it.</li>
+<li><b>Not that oscillators are worse at rhythm.</b> One task, one recipe.</li>
+<li><b>Four planned experiments were not run.</b></li>
+</ul></div></section>
+
+<footer><div class="wrap"><p>Zemlianova, Bose and Rinzel (2024). Dynamical mechanisms of how an RNN keeps a beat, uncovered with a low-dimensional reduced model. <i>Scientific Reports</i> 14, 26388. <a href="https://doi.org/10.1038/s41598-024-77849-x">doi.org/10.1038/s41598-024-77849-x</a></p><p>Code released under the MIT licence: <a href="https://github.com/MazharulNibir1/beat-rnn">github.com/MazharulNibir1/beat-rnn</a></p></div></footer>
+
+<script>/* Small dependency-free kit: Kit.bars, Kit.forest, Kit.lines (charts), Kit.arch (architecture diagram), Kit.strip (verdict dots), Kit.scene (3D canvas), Kit.tabs. */
+const Kit = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const h = (tag, cls, parent, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const color = i => `var(--s${(i % 8) + 1})`;
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const fmtN = (v, d) => (v == null || !isFinite(v)) ? '–' : Number(v).toFixed(d == null ? 2 : d);
+  let tip;
+  const showTip = (ev, html) => {
+    if (!tip) { tip = h('div', 'ktip', document.body); }
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const r = tip.getBoundingClientRect();
+    let x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + r.width > innerWidth - 6) x = ev.clientX - r.width - 14;
+    if (y + r.height > innerHeight - 6) y = ev.clientY - r.height - 14;
+    tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px';
+  };
+  const hideTip = () => { if (tip) tip.style.opacity = 0; };
+  const niceTicks = (lo, hi, n) => {
+    const span = hi - lo || 1, raw = span / (n || 5), p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const f = raw / p, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+    const out = []; for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-6; v += step) out.push(+v.toFixed(10));
+    return out;
+  };
+  const tickFmt = ticks => { const st = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 1; const d = st >= 1 ? 0 : Math.min(4, Math.ceil(-Math.log10(st))); return v => v.toFixed(d); };
+  const frame = (root, cfg) => {
+    root = typeof root === 'string' ? document.querySelector(root) : root;
+    root.innerHTML = '';
+    const fig = h('figure', 'kit', root);
+    if (cfg.title) h('div', 'kt', fig, cfg.title);
+    if (cfg.subtitle) h('div', 'ks', fig, cfg.subtitle);
+    const legend = h('div', 'kl', fig);
+    const svg = el('svg', { role: 'img', 'aria-label': cfg.title || 'chart' }, fig);
+    const foot = h('div', 'kfoot', fig);
+    h('small', '', foot, cfg.note || '');
+    const btn = h('button', '', foot, 'Show table');
+    btn.type = 'button';
+    const tbl = h('div', 'ktable scroll', fig);
+    btn.onclick = () => { fig.classList.toggle('showtable'); btn.textContent = fig.classList.contains('showtable') ? 'Hide table' : 'Show table'; };
+    return { fig, legend, svg, tbl };
+  };
+  const width = f => Math.max(300, Math.round(f.svg.getBoundingClientRect().width) || 760);
+  const live = new Map();
+  const reg = (root, fn, cfg) => { const r = typeof root === 'string' ? document.querySelector(root) : root; live.set(r, [fn, cfg, r.clientWidth]); };
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => live.forEach((v, r) => { if (r.isConnected && r.clientWidth !== v[2]) { const open = r.querySelector('figure.showtable'); v[0](r, v[1]); if (open) r.querySelector('.kfoot button').click(); } }), 150); });
+  const mkLegend = (legend, names, idx) => {
+    legend.innerHTML = '';
+    if (names.length < 2) return;
+    names.forEach((n, i) => { const s = h('span', '', legend); const sw = h('i', '', s); sw.style.background = color(idx && idx[i] != null ? idx[i] : i); s.appendChild(document.createTextNode(n)); });
+  };
+  const mkTable = (tbl, head, rows) => {
+    tbl.innerHTML = '<table class="t"><thead><tr>' + head.map((c, i) => `<th class="${i ? 'n' : ''}">${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
+      rows.map(r => '<tr>' + r.map((c, i) => `<td class="${i ? 'n' : ''}">${esc(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+  };
+  const axes = (svg, W, H, m, x0, x1, y0, y1, cfg, opts) => {
+    const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+    const yt = niceTicks(y0, y1, 5), yf = tickFmt(yt);
+    yt.forEach(t => { el('line', { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: 'var(--grid)' }, svg); el('text', { x: m.l - 8, y: Y(t) + 4, 'text-anchor': 'end' }, svg).textContent = yf(t) + (cfg.unit || ''); });
+    if (cfg.yLabel) { const t = el('text', { x: 12, y: (H - m.b + m.t) / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${(H - m.b + m.t) / 2})` }, svg); t.textContent = cfg.yLabel; }
+    if (cfg.xLabel) el('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle' }, svg).textContent = cfg.xLabel;
+    if (y0 < 0 && y1 > 0) el('line', { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: 'var(--ink2)' }, svg);
+    (cfg.ref || []).forEach(r => { if (r.y == null) return; el('line', { x1: m.l, x2: W - m.r, y1: Y(r.y), y2: Y(r.y), stroke: 'var(--ink2)', 'stroke-dasharray': '4 4' }, svg); if (r.label) el('text', { x: W - m.r, y: Y(r.y) - 5, 'text-anchor': 'end' }, svg).textContent = r.label; });
+    return { X, Y };
+  };
+
+  /* bars: {title, subtitle, note, yLabel, unit, digits, cats:[str], series:[{name, values:[], lo:[], hi:[], notes:[]}], yMin, yMax, ref:[{y,label}]} */
+  function bars(root, cfg) {
+    const f = frame(root, cfg), W = width(f), H = cfg.height || (W < 500 ? 280 : 340), m = { l: 58, r: 14, t: 14, b: cfg.xLabel ? 62 : 44 };
+    reg(root, bars, cfg);
+    f.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const all = []; cfg.series.forEach(s => { s.values.forEach((v, i) => { if (v != null) all.push(v); if (s.lo && s.lo[i] != null) all.push(s.lo[i]); if (s.hi && s.hi[i] != null) all.push(s.hi[i]); }); });
+    (cfg.ref || []).forEach(r => all.push(r.y));
+    let y0 = cfg.yMin != null ? cfg.yMin : Math.min(0, ...all), y1 = cfg.yMax != null ? cfg.yMax : Math.max(0, ...all);
+    if (cfg.yMax == null) y1 += (y1 - y0) * 0.06; if (cfg.yMin == null && y0 < 0) y0 -= (y1 - y0) * 0.06;
+    const { Y } = axes(f.svg, W, H, m, 0, 1, y0, y1, cfg);
+    const nC = cfg.cats.length, nS = cfg.series.length, gw = (W - m.l - m.r) / nC, bw = Math.min(46, gw * 0.78 / nS), d = cfg.digits;
+    const base = Y(Math.max(y0, Math.min(0, y1)));
+    cfg.cats.forEach((c, ci) => {
+      const cx = m.l + gw * (ci + .5);
+      const words = String(c).split('\n');
+      words.forEach((w, k) => { const t = el('text', { x: cx, y: H - m.b + 16 + k * 14, 'text-anchor': 'middle', class: 'lab' }, f.svg); t.textContent = w; });
+      cfg.series.forEach((s, si) => {
+        const v = s.values[ci]; if (v == null) return;
+        const x = cx - (nS * bw) / 2 + si * bw + 1, yv = Y(v), top = Math.min(yv, base), hgt = Math.max(1, Math.abs(yv - base));
+        const g = el('g', {}, f.svg);
+        el('rect', { x, y: top, width: bw - 2, height: hgt, rx: Math.min(4, hgt / 2), fill: color(si) }, g);
+        const lo = s.lo && s.lo[ci], hi = s.hi && s.hi[ci];
+        if (lo != null && hi != null) { const mx = x + (bw - 2) / 2; el('line', { x1: mx, x2: mx, y1: Y(lo), y2: Y(hi), stroke: 'var(--ink)', 'stroke-width': 1.5 }, g); [lo, hi].forEach(q => el('line', { x1: mx - 4, x2: mx + 4, y1: Y(q), y2: Y(q), stroke: 'var(--ink)', 'stroke-width': 1.5 }, g)); }
+        const hit = el('rect', { x: x - 1, y: m.t, width: bw, height: H - m.t - m.b, fill: 'transparent' }, g);
+        const html = `<b>${esc(String(c).replace('\n', ' '))}</b>${nS > 1 ? '<br>' + esc(s.name) : ''}<br>${fmtN(v, d)}${cfg.unit || ''}` + (lo != null && hi != null ? ` [${fmtN(lo, d)}, ${fmtN(hi, d)}]` : '') + (s.notes && s.notes[ci] ? '<br>' + esc(s.notes[ci]) : '');
+        hit.addEventListener('mousemove', ev => { g.style.opacity = .8; showTip(ev, html); });
+        hit.addEventListener('mouseleave', () => { g.style.opacity = 1; hideTip(); });
+      });
+    });
+    mkLegend(f.legend, cfg.series.map(s => s.name));
+    mkTable(f.tbl, [cfg.catLabel || ''].concat(cfg.series.map(s => s.name)), cfg.cats.map((c, ci) => [String(c).replace('\n', ' ')].concat(cfg.series.map(s => { const v = s.values[ci]; if (v == null) return '–'; const lo = s.lo && s.lo[ci], hi = s.hi && s.hi[ci]; return fmtN(v, d) + (lo != null && hi != null ? ` [${fmtN(lo, d)}, ${fmtN(hi, d)}]` : ''); }))));
+    return { update: c => bars(root, c) };
+  }
+
+  /* forest: {title, subtitle, note, xLabel, digits, zero:0, xMin, xMax, rows:[{label, est, lo, hi, group(0..), note}], groups:[names]} */
+  function forest(root, cfg) {
+    const f = frame(root, cfg), rows = cfg.rows, W = width(f), rh = 34, m = { l: Math.min(cfg.labelWidth || 250, W * 0.44), r: W < 500 ? 54 : 90, t: 10, b: 44 }, H = m.t + m.b + rows.length * rh, d = cfg.digits;
+    f.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    reg(root, forest, cfg);
+    const all = [cfg.zero == null ? 0 : cfg.zero]; rows.forEach(r => { [r.est, r.lo, r.hi].forEach(v => { if (v != null) all.push(v); }); });
+    let x0 = cfg.xMin != null ? cfg.xMin : Math.min(...all), x1 = cfg.xMax != null ? cfg.xMax : Math.max(...all); const pad = (x1 - x0) * 0.06 || 1;
+    if (cfg.xMin == null) x0 -= pad; if (cfg.xMax == null) x1 += pad;
+    const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+    const xt = niceTicks(x0, x1, W < 500 ? 3 : 6), xf = tickFmt(xt);
+    xt.forEach(t => { el('line', { x1: X(t), x2: X(t), y1: m.t, y2: H - m.b, stroke: 'var(--grid)' }, f.svg); el('text', { x: X(t), y: H - m.b + 16, 'text-anchor': 'middle' }, f.svg).textContent = xf(t); });
+    const z = cfg.zero == null ? 0 : cfg.zero;
+    if (z >= x0 && z <= x1) el('line', { x1: X(z), x2: X(z), y1: m.t, y2: H - m.b, stroke: 'var(--ink2)', 'stroke-dasharray': '4 4' }, f.svg);
+    if (cfg.xLabel) el('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle' }, f.svg).textContent = cfg.xLabel;
+    rows.forEach((r, i) => {
+      const y = m.t + rh * (i + .5), g = el('g', {}, f.svg), c = color(r.group || 0);
+      { const t = el('text', { x: m.l - 12, y: y + 4, 'text-anchor': 'end', class: 'lab' }, g), mx = Math.floor((m.l - 14) / 6.6); t.textContent = r.label.length > mx ? r.label.slice(0, mx - 1) + '…' : r.label; }
+      if (r.est == null) { el('text', { x: m.l + 6, y: y + 4 }, g).textContent = r.note || 'not available'; return; }
+      if (r.lo != null && r.hi != null) el('line', { x1: X(Math.max(x0, r.lo)), x2: X(Math.min(x1, r.hi)), y1: y, y2: y, stroke: c, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, g);
+      el('circle', { cx: X(r.est), cy: y, r: 6, fill: c, stroke: 'var(--surface)', 'stroke-width': 2 }, g);
+      el('text', { x: W - m.r + 10, y: y + 4, class: 'lab' }, g).textContent = fmtN(r.est, d);
+      const hit = el('rect', { x: 0, y: y - rh / 2, width: W, height: rh, fill: 'transparent' }, g);
+      const html = `<b>${esc(r.label)}</b><br>${fmtN(r.est, d)}` + (r.lo != null ? ` [${fmtN(r.lo, d)}, ${fmtN(r.hi, d)}]` : '') + (r.note ? '<br>' + esc(r.note) : '');
+      hit.addEventListener('mousemove', ev => showTip(ev, html)); hit.addEventListener('mouseleave', hideTip);
+    });
+    mkLegend(f.legend, cfg.groups || []);
+    mkTable(f.tbl, ['', 'Estimate', 'Low', 'High', 'Note'], rows.map(r => [r.label, fmtN(r.est, d), fmtN(r.lo, d), fmtN(r.hi, d), r.note || '']));
+    return { update: c => forest(root, c) };
+  }
+
+  /* lines: {title, subtitle, note, xLabel, yLabel, unit, digits, xLog, xTicks:[...], xMin,xMax,yMin,yMax, markers:true, noTable, ref:[{y,label}], vref:[{x,label}],
+     series:[{name, x:[], y:[], lo:[], hi:[], dash:false}]} */
+  function lines(root, cfg) {
+    const f = frame(root, cfg), W = width(f), H = cfg.height || (W < 500 ? 280 : 340), m = { l: 58, r: 18, t: 14, b: 52 }, d = cfg.digits;
+    reg(root, lines, cfg);
+    f.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const tx = v => cfg.xLog ? Math.log10(v) : v;
+    const xs = [], ys = []; cfg.series.forEach(s => { s.x.forEach((v, i) => { xs.push(tx(v)); if (s.y[i] != null) ys.push(s.y[i]); if (s.lo && s.lo[i] != null) ys.push(s.lo[i]); if (s.hi && s.hi[i] != null) ys.push(s.hi[i]); }); });
+    (cfg.ref || []).forEach(r => ys.push(r.y));
+    let x0 = cfg.xMin != null ? tx(cfg.xMin) : Math.min(...xs), x1 = cfg.xMax != null ? tx(cfg.xMax) : Math.max(...xs);
+    if (x0 === x1) x1 = x0 + 1;
+    let y0 = cfg.yMin != null ? cfg.yMin : Math.min(...ys), y1 = cfg.yMax != null ? cfg.yMax : Math.max(...ys); const pad = (y1 - y0) * 0.07 || 1;
+    if (cfg.yMin == null) y0 -= pad; if (cfg.yMax == null) y1 += pad;
+    const { X: Xr, Y } = axes(f.svg, W, H, m, x0, x1, y0, y1, cfg), X = v => Xr(tx(v));
+    const ticks = cfg.xTicks || (cfg.xLog ? [...new Set(cfg.series[0].x)] : niceTicks(x0, x1, W < 500 ? 4 : 7)), xf = cfg.xTicks || cfg.xLog ? (v => String(v)) : tickFmt(ticks);
+    ticks.forEach(t => { el('line', { x1: X(t), x2: X(t), y1: H - m.b, y2: H - m.b + 5, stroke: 'var(--ink2)' }, f.svg); el('text', { x: X(t), y: H - m.b + 19, 'text-anchor': 'middle' }, f.svg).textContent = xf(t); });
+    (cfg.vref || []).forEach(r => { el('line', { x1: X(r.x), x2: X(r.x), y1: m.t, y2: H - m.b, stroke: 'var(--ink2)', 'stroke-dasharray': '4 4' }, f.svg); if (r.label) el('text', { x: X(r.x) + 5, y: m.t + 11 }, f.svg).textContent = r.label; });
+    const markers = cfg.markers !== false;
+    cfg.series.forEach((s, si) => {
+      const c = color(s.colorIndex != null ? s.colorIndex : si), pts = s.x.map((x, i) => [x, s.y[i], i]).filter(p => p[1] != null && isFinite(p[1]));
+      if (s.lo && s.hi) { const up = pts.map(p => `${X(p[0])},${Y(s.hi[p[2]])}`), dn = pts.slice().reverse().map(p => `${X(p[0])},${Y(s.lo[p[2]])}`); el('polygon', { points: up.concat(dn).join(' '), fill: c, opacity: .15 }, f.svg); }
+      el('polyline', { points: pts.map(p => `${X(p[0])},${Y(Math.max(y0, Math.min(y1, p[1])))}`).join(' '), fill: 'none', stroke: c, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.dash ? '6 4' : '' }, f.svg);
+      if (markers) pts.forEach(p => el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 4, fill: c, stroke: 'var(--surface)', 'stroke-width': 2 }, f.svg));
+    });
+    /* crosshair */
+    const cross = el('line', { y1: m.t, y2: H - m.b, stroke: 'var(--ink2)', opacity: 0 }, f.svg);
+    const hit = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, f.svg);
+    const allX = [...new Set(cfg.series.flatMap(s => s.x))].sort((a, b) => a - b);
+    hit.addEventListener('mousemove', ev => {
+      const r = f.svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W;
+      let best = allX[0], bd = 1e18; allX.forEach(x => { const dd = Math.abs(X(x) - px); if (dd < bd) { bd = dd; best = x; } });
+      cross.setAttribute('x1', X(best)); cross.setAttribute('x2', X(best)); cross.setAttribute('opacity', .6);
+      let html = `<b>${esc(cfg.xLabel || 'x')}: ${cfg.xDigits != null ? fmtN(best, cfg.xDigits) : best}</b>`;
+      cfg.series.forEach((s, si) => { let i = -1, dm = 1e18; s.x.forEach((x, k) => { const dd = Math.abs(x - best); if (dd < dm) { dm = dd; i = k; } }); if (i < 0 || s.y[i] == null || dm > 1e-9 * (1 + Math.abs(best)) && markers) return; html += `<br><span style="color:${color(s.colorIndex != null ? s.colorIndex : si)}">&#9679;</span> ${esc(s.name)}: ${fmtN(s.y[i], d)}${cfg.unit || ''}` + (s.lo && s.lo[i] != null ? ` [${fmtN(s.lo[i], d)}, ${fmtN(s.hi[i], d)}]` : ''); });
+      showTip(ev, html);
+    });
+    hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); hideTip(); });
+    mkLegend(f.legend, cfg.series.map(s => s.name), cfg.series.map(s => s.colorIndex));
+    if (cfg.noTable) { f.fig.querySelector('.kfoot button').style.display = 'none'; }
+    else mkTable(f.tbl, [cfg.xLabel || 'x'].concat(cfg.series.map(s => s.name)), allX.map(x => [String(x)].concat(cfg.series.map(s => { const i = s.x.indexOf(x); if (i < 0 || s.y[i] == null) return '–'; return fmtN(s.y[i], d) + (s.lo && s.lo[i] != null ? ` [${fmtN(s.lo[i], d)}, ${fmtN(s.hi[i], d)}]` : ''); }))));
+    return { update: c => lines(root, c) };
+  }
+
+  /* tabs: Kit.tabs(containerEl, ['A','B'], i => {...}) */
+  function tabs(root, names, onPick, start) {
+    root = typeof root === 'string' ? document.querySelector(root) : root; root.classList.add('tabs'); root.innerHTML = '';
+    const bs = names.map((n, i) => { const b = h('button', '', root, n); b.type = 'button'; b.onclick = () => pick(i); return b; });
+    const pick = i => { bs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); onPick(i); };
+    pick(start || 0);
+  }
+  /* arch: interactive architecture diagram.
+     {width,height,start,order:[ids],legend:true,
+      nodes:[{id,x,y,w,h,label,sub,role,title,desc,here,group:true|false,shape:'circle',r}],   x,y = centre
+      edges:[{from,to,kind:'flow'|'excite'|'inhibit',label,bend:px}]} */
+  function arch(root, cfg) {
+    root = typeof root === 'string' ? document.querySelector(root) : root; root.classList.add('arch'); root.innerHTML = '';
+    const left = h('div', '', root), svg = el('svg', { viewBox: `0 0 ${cfg.width || 720} ${cfg.height || 420}`, role: 'group', 'aria-label': cfg.title || 'Architecture diagram' }, left);
+    const panel = h('div', 'panel', root), byId = {}; cfg.nodes.forEach(n => byId[n.id] = n);
+    const order = cfg.order || cfg.nodes.filter(n => n.desc).map(n => n.id);
+    const edge = (n, tx, ty) => { const dx = tx - n.x, dy = ty - n.y, L = Math.hypot(dx, dy) || 1; if (n.shape === 'circle') return [n.x + dx / L * n.r, n.y + dy / L * n.r]; const t = Math.min(dx ? (n.w / 2) / Math.abs(dx) : 1e9, dy ? (n.h / 2) / Math.abs(dy) : 1e9); return [n.x + dx * t, n.y + dy * t]; };
+    const gG = el('g', {}, svg), gE = el('g', {}, svg), gN = el('g', {}, svg), eEls = [], nEls = {};
+    (cfg.edges || []).forEach(e => {
+      const a = byId[e.from], b = byId[e.to], k = e.kind || 'flow'; let d, tip, ang;
+      if (a === b) { const r = 20, top = a.shape === 'circle' ? a.y - a.r : a.y - a.h / 2, x0 = a.x - 12, x1 = a.x + 12; d = `M${x0},${top} C${x0 - r},${top - 2.4 * r} ${x1 + r},${top - 2.4 * r} ${x1},${top - 3}`; tip = [x1, top - 3]; ang = Math.atan2(2.4 * r, -r); }
+      else { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, bend = e.bend || 0, cx = mx - dy / L * bend, cy = my + dx / L * bend; const p0 = edge(a, cx, cy), p1 = edge(b, cx, cy), gap = 5, l1 = Math.hypot(cx - p1[0], cy - p1[1]) || 1; tip = [p1[0] + (cx - p1[0]) / l1 * gap, p1[1] + (cy - p1[1]) / l1 * gap]; d = `M${p0[0]},${p0[1]} Q${cx},${cy} ${tip[0]},${tip[1]}`; ang = Math.atan2(tip[1] - cy, tip[0] - cx); if (e.label) el('text', { x: cx, y: cy - 7, 'text-anchor': 'middle', class: 'elabel' }, gE).textContent = e.label; }
+      const p = el('path', { d, class: 'edge ' + k }, gE); let hd;
+      if (k === 'inhibit') hd = el('circle', { cx: tip[0], cy: tip[1], r: 5, class: 'ehead ' + k }, gE);
+      else { const s = 9, c = Math.cos(ang), sn = Math.sin(ang); hd = el('polygon', { points: `${tip[0] + c * 3},${tip[1] + sn * 3} ${tip[0] - c * s - sn * s * .55},${tip[1] - sn * s + c * s * .55} ${tip[0] - c * s + sn * s * .55},${tip[1] - sn * s - c * s * .55}`, class: 'ehead ' + k }, gE); }
+      eEls.push([e, p, hd]);
+    });
+    cfg.nodes.forEach(n => {
+      const g = el('g', { class: 'node' + (n.group ? ' grp' : ''), tabindex: n.desc ? 0 : -1, role: 'button', 'aria-label': n.title || n.label }, n.group ? gG : gN);
+      if (n.shape === 'circle') el('circle', { cx: n.x, cy: n.y, r: n.r }, g); else el('rect', { x: n.x - n.w / 2, y: n.y - n.h / 2, width: n.w, height: n.h, rx: n.group ? 22 : 14 }, g);
+      const ly = n.group ? n.y - n.h / 2 + 24 : (n.sub ? n.y - 3 : n.y + 5);
+      if (n.label) el('text', { x: n.x, y: ly, 'text-anchor': 'middle' }, g).textContent = n.label;
+      if (n.sub) el('text', { x: n.x, y: ly + 17, 'text-anchor': 'middle', class: 'sub' }, g).textContent = n.sub;
+      nEls[n.id] = g; if (!n.desc) { g.style.cursor = 'default'; return; }
+      g.addEventListener('click', () => pick(n.id)); g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(n.id); } });
+    });
+    if (cfg.legend !== false) { const kinds = [...new Set((cfg.edges || []).map(e => e.kind || 'flow'))], names = Object.assign({ flow: 'signal flow', excite: 'excites', inhibit: 'inhibits' }, cfg.kindNames || {}), cols = { flow: 'var(--ink2)', excite: 'var(--s1)', inhibit: 'var(--s8)' }; if (kinds.length > 1) { const lg = h('div', 'legend', left); kinds.forEach(k => { const s = h('span', '', lg); const i = h('i', '', s); i.style.borderColor = cols[k]; s.appendChild(document.createTextNode(names[k])); }); } }
+    function pick(id) {
+      const n = byId[id], idx = order.indexOf(id); root.classList.add('focus');
+      for (const k in nEls) nEls[k].classList.toggle('on', k === id);
+      eEls.forEach(([e, p, hd]) => { const on = e.from === id || e.to === id; p.classList.toggle('on', on); hd.classList.toggle('on', on); });
+      panel.innerHTML = '';
+      if (n.role) h('div', 'role', panel, n.role);
+      h('h3', '', panel, n.title || n.label); h('p', '', panel, n.desc); if (n.here) h('p', 'here', panel, n.here);
+      const st = h('div', 'step', panel), pv = h('button', 'prev', st), nx = h('button', 'next', st); pv.type = nx.type = 'button'; pv.setAttribute('aria-label', 'Previous part'); nx.setAttribute('aria-label', 'Next part');
+      h('span', '', st, `${idx + 1} of ${order.length}. Select any part.`);
+      pv.onclick = () => pick(order[(idx - 1 + order.length) % order.length]); nx.onclick = () => pick(order[(idx + 1) % order.length]);
+    }
+    pick(cfg.start || order[0]);
+    return { pick };
+  }
+
+  /* strip: one dot per check. {items:[{verdict:'good'|'warn'|'bad'|'neutral', id, what, got}], labels:{good,warn,bad,neutral}, start} */
+  function strip(root, cfg) {
+    root = typeof root === 'string' ? document.querySelector(root) : root; root.classList.add('strip'); root.innerHTML = '';
+    const labels = Object.assign({ good: 'Reproduced', warn: 'Partly', bad: 'Not reproduced', neutral: 'Not testable' }, cfg.labels || {});
+    const dots = h('div', 'dots', root), key = h('div', 'key', root), say = h('div', 'say', root); say.setAttribute('aria-live', 'polite');
+    const bs = cfg.items.map((it, i) => { const b = h('button', it.verdict, dots); b.type = 'button'; b.setAttribute('aria-label', `${it.id ? it.id + ': ' : ''}${it.what}. ${labels[it.verdict]}`); const go = () => pick(i); b.onclick = go; b.onmouseenter = go; b.onfocus = go; return b; });
+    ['good', 'warn', 'bad', 'neutral'].forEach(v => { const n = cfg.items.filter(it => it.verdict === v).length; if (!n) return; const s = h('span', '', key), i = h('i', '', s); i.style.background = `var(--${v}dot)`; s.appendChild(document.createTextNode(`${labels[v]} ${n}`)); });
+    function pick(i) { const it = cfg.items[i]; bs.forEach((b, k) => b.classList.toggle('on', k === i)); say.innerHTML = `<span class="pill ${it.verdict}">${esc(labels[it.verdict])}</span><div class="what" style="margin-top:10px">${esc((it.id ? it.id + '. ' : '') + it.what)}</div>` + (it.got ? `<div class="got">${esc(it.got)}</div>` : ''); }
+    pick(cfg.start != null ? cfg.start : Math.max(0, cfg.items.findIndex(it => it.verdict !== 'good')));
+    return { pick };
+  }
+
+  /* scene: rotating 3D canvas. Kit.scene(canvas,{draw(g,t), yaw, pitch, spin(rad/s), dist, scale, cx, cy})
+     g = {ctx,w,h,t, P(x,y,z)->[sx,sy,depth,f], path(pts3,{stroke,width,alpha,close,fill}), dot(p3,r,fill,alpha)}; y is up; depth>0 is nearer. */
+  function scene(cv, cfg) {
+    cv = typeof cv === 'string' ? document.querySelector(cv) : cv; const ctx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let yaw = cfg.yaw != null ? cfg.yaw : .6, pitch = cfg.pitch != null ? cfg.pitch : .35, w = 0, h2 = 0, vis = true, drag = null, last = 0, t = 0, raf = 0, idle = 0;
+    const dist = cfg.dist || 5, spin = still ? 0 : (cfg.spin != null ? cfg.spin : .12);
+    const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); w = r.width; h2 = r.height; cv.width = Math.round(w * d); cv.height = Math.round(h2 * d); ctx.setTransform(d, 0, 0, d, 0, 0); };
+    const g = { ctx, get w() { return w; }, get h() { return h2; }, t: 0,
+      P(x, y, z) { const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch); const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, f = dist / (dist - z2), S = Math.min(w, h2) * (cfg.scale || .34); return [w * (cfg.cx != null ? cfg.cx : .5) + x1 * f * S, h2 * (cfg.cy != null ? cfg.cy : .6) - y1 * f * S, z2, f]; },
+      path(pts, o) { o = o || {}; ctx.beginPath(); pts.forEach((p, i) => { const q = g.P(p[0], p[1], p[2]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); if (o.close) ctx.closePath(); ctx.globalAlpha = o.alpha != null ? o.alpha : 1; if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); } if (o.stroke !== null) { ctx.strokeStyle = o.stroke || '#fff'; ctx.lineWidth = o.width || 1.5; ctx.lineJoin = ctx.lineCap = 'round'; ctx.stroke(); } ctx.globalAlpha = 1; },
+      dot(p, r, fill, alpha) { const q = g.P(p[0], p[1], p[2]); ctx.globalAlpha = alpha != null ? alpha : 1; ctx.fillStyle = fill || '#fff'; ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(.3, r * q[3]), 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1; return q; } };
+    const frame = ts => { raf = 0; const dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts; if (!drag) { idle += dt; if (idle > 1.2) yaw += spin * dt; } if (!still) t += dt; g.t = t; ctx.clearRect(0, 0, w, h2); cfg.draw(g, t); if (vis && (!still || drag)) raf = requestAnimationFrame(frame); };
+    const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
+    new ResizeObserver(() => { size(); kick(); }).observe(cv);
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }).observe(cv);
+    cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, yaw, pitch]; idle = 0; cv.setPointerCapture(e.pointerId); kick(); });
+    cv.addEventListener('pointermove', e => { if (!drag) return; yaw = drag[2] + (e.clientX - drag[0]) * .008; if (e.pointerType !== 'touch') pitch = Math.max(-1.2, Math.min(1.2, drag[3] + (e.clientY - drag[1]) * .006)); kick(); });
+    const up = () => { drag = null; idle = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    size(); kick();
+    return { get yaw() { return yaw; }, redraw: kick };
+  }
+  return { bars, forest, lines, tabs, arch, strip, scene };
+})();
+</script><script>
+/* ---------- the paper's three-variable reduced model (published Table 1 parameters), classical Runge-Kutta ---------- */
+const RM={W:[[8.949,-7.40,-2.952],[9.123,-7.386,-3.072],[8.935,-4.0,-1.0]],Win:[0.048,0.055,0.068],bias:[0,0,-0.1],
+  a:[150.134,62.873,87.0],b:[-0.476,0.481,-0.781],c:[0.007,0.016,0.012]};
+function rmF(j,u){const s=RM.a[j]*u-RM.b[j];return RM.c[j]*(s>30?s:Math.log1p(Math.exp(s)));}
+function rmRun(I,tauz,v,T,keep,every){
+  const tau=[10,10,tauz],h=0.5,t=[],x=[],z=[];
+  const d=u=>{const f=[rmF(0,u[0]),rmF(1,u[1]),rmF(2,u[2])];return u.map((q,k)=>(-q+RM.W[k][0]*f[0]+RM.W[k][1]*f[1]+RM.W[k][2]*f[2]+RM.Win[k]*I+RM.bias[k])/tau[k]);};
+  const ax=(u,k,s)=>u.map((q,i)=>q+s*k[i]);
+  for(let n=1;n<=T/h;n++){
+    const k1=d(v),k2=d(ax(v,k1,h/2)),k3=d(ax(v,k2,h/2)),k4=d(ax(v,k3,h));
+    v=v.map((q,i)=>q+h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]));
+    if(n*h>T-keep&&n%every===0){t.push(n*h-(T-keep));x.push(v[0]);z.push(v[2]);}
+  }
+  let lo=Infinity,hi=-Infinity;x.forEach(q=>{if(q<lo)lo=q;if(q>hi)hi=q;});
+  const mid=(lo+hi)/2,cr=[],ci=[];
+  if(hi-lo>2e-3)for(let i=1;i<x.length;i++)if(x[i-1]<mid&&x[i]>=mid){cr.push(t[i-1]+(mid-x[i-1])/(x[i]-x[i-1])*(t[i]-t[i-1]));ci.push(i);}
+  const P=cr.length>1?(cr[cr.length-1]-cr[0])/(cr.length-1):null;
+  return{t,x,z,P,swing:hi-lo,ci,v};
+}
+const rmSim=(I,tauz)=>rmRun(I,tauz,[0.1,0.11,0],8000,1500,2);
+
+/* ---------- hero: the family of rhythms as nested loops (x across, z in depth, cue upward) ---------- */
+(()=>{
+  const cues=[0.192,0.205,0.225,0.26,0.31,0.38,0.47,0.57,0.69,0.82,0.96,1.1,1.24,1.36,1.46,1.53,1.565],loops=[];let v=[0.1,0.11,0];
+  cues.forEach((c,k)=>{const r=rmRun(c,50,v,k?4500:8000,3000,1);v=r.v;const n=r.ci.length;if(n<2||!r.P)return;
+    const i0=r.ci[n-2],i1=r.ci[n-1],Y=-0.35+(c-0.19)/1.39,raw=[],len=[0];let tapI=i0;
+    for(let i=i0;i<=i1;i++){raw.push([(r.x[i]-0.012)/0.115,Y,(r.z[i]+0.006)/0.08]);if(r.x[i]>r.x[tapI])tapI=i;
+      if(i>i0){const p=raw[raw.length-1],q=raw[raw.length-2];len.push(len[len.length-1]+Math.hypot(p[0]-q[0],p[2]-q[2]));}}
+    const pts=[],M=110,tot=len[len.length-1];let j=0;                       /* even spacing along the curve, for smooth drawing */
+    for(let m=0;m<M;m++){const s=tot*m/M;while(len[j+1]<s)j++;pts.push(raw[j]);}
+    const run=[],T=240;for(let m=0;m<T;m++)run.push(raw[Math.round(m*(raw.length-1)/T)]);   /* even spacing in time, for the moving point */
+    loops.push({c,P:r.P,pts,run,tap:(tapI-i0)/(i1-i0),tapP:raw[tapI-i0]});});
+  const stops=[1,4,7,10,12].filter(i=>i<loops.length);
+  let si=2,dir=1,ph=0,laps=0,flash=0,lastT=0;
+  Kit.scene('#hero',{yaw:.7,pitch:.5,spin:.1,scale:.27,cy:.68,dist:6,draw(g,t){
+    const dt=Math.min(.05,Math.max(0,t-lastT));lastT=t;const A=loops[stops[si]],T=A.run.length,ctx=g.ctx;
+    const before=ph;ph+=dt/(A.P*0.012);flash=Math.max(0,flash-dt*2.4);
+    if(before<A.tap&&ph>=A.tap)flash=1;
+    if(ph>=1){ph-=1;if(++laps>=3){laps=0;if(si+dir<0||si+dir>=stops.length)dir=-dir;si+=dir;}}
+    loops.forEach(L=>{const on=L===A,n=L.pts.length,ch=10;
+      for(let s=0;s<ch;s++){const seg=[];for(let m=Math.floor(s*n/ch);m<=Math.floor((s+1)*n/ch);m++)seg.push(L.pts[m%n]);
+        const mid=seg[seg.length>>1],near=.5+.5*Math.max(-1,Math.min(1,g.P(mid[0],mid[1],mid[2])[2]));
+        g.path(seg,{stroke:on?'#bfe0ff':'#2997ff',width:on?2+1.6*flash:1.1,alpha:on?.6+.4*near:.12+.34*near});}});
+    const pos=Math.floor(ph*T);
+    for(let j=34;j>=0;j--){const p=A.run[((pos-j)%T+T)%T];g.dot(p,j?3.4*(1-j/35)+.5:5.2,j?'#6cb6ff':'#ffffff',j?.8*(1-j/35):1);}
+    const q=g.P(A.tapP[0],A.tapP[1],A.tapP[2]);
+    if(flash>0){ctx.globalAlpha=flash*.85;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(q[0],q[1],6+(1-flash)*38,0,6.2832);ctx.stroke();ctx.globalAlpha=1;}
+    g.dot(A.tapP,2.6+3.4*flash,'#ffffff',.45+.55*flash);
+    ctx.fillStyle='#a1a1a6';ctx.font='13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif';const rt=q[0]+190>g.w;ctx.textAlign=rt?'right':'left';
+    ctx.fillText('tap  '+(1000/A.P).toFixed(1)+' Hz, cue '+A.c.toFixed(2),q[0]+(rt?-18:18),q[1]-(rt?30:10));
+  }});
+})();
+
+/* ---------- architecture ---------- */
+Kit.arch('#arch',{width:720,height:400,start:'tape',order:['cue','pulse','net','tape','tapi','inti','inte','out','red'],nodes:[
+ {id:'cue',x:72,y:120,w:124,h:58,label:'Context cue',sub:'constant level',role:'Tempo input',title:'The context cue',desc:'A constant input whose height says how fast to tap. It is the only thing that tells the network the tempo once the pulses stop.',here:'Cue = 100 / period in ms: 0.2 for 2 Hz, 0.8 for 8 Hz. These networks beat for cues from 0.16 to 1.04 (medians of 12).'},
+ {id:'pulse',x:72,y:280,w:124,h:58,label:'Pulses',sub:'first second only',role:'Timing input',title:'The metronome',desc:'Short clicks at the requested tempo. They set when the first taps fall, then stop.',here:'10 ms pulses for 1,000 ms; the network then continues alone for another 1,000 ms.'},
+ {id:'net',x:355,y:200,w:330,h:372,label:'Recurrent network',sub:'400 excitatory, 100 inhibitory units',group:true,role:'The core',title:'The recurrent network',desc:'Rate units that feed back onto each other. Excitatory units only excite and inhibitory units only inhibit, and training shapes the connections so the loop oscillates at the cued tempo.',here:'500 units, time constant 10 ms, simulated in 1 ms steps, rectified, no self-connections. 12 networks trained from scratch.'},
+ {id:'tape',x:275,y:150,w:118,h:56,label:'Tap-E',sub:'fire on the tap',role:'Excitation',title:'Tap-E: excitatory units near the tap',desc:'The engine of each beat. They excite themselves and recruit both kinds of inhibition.',here:'82% of excitatory units by the paper\'s rule, 95% when phase is measured from the excitatory peak (post hoc). Silenced: no rhythm in 12 of 12.'},
+ {id:'tapi',x:440,y:150,w:118,h:56,label:'Tap-I',sub:'fast inhibition',role:'Inhibition on the beat',title:'Tap-I: inhibitory units near the tap',desc:'Rise together with Tap-E and balance it, so excitation does not run away.',here:'23% of inhibitory units by the paper\'s rule, 75% regrouped (post hoc). Silenced: no rhythm in 12 of 12.'},
+ {id:'inti',x:440,y:300,w:118,h:56,label:'Int-I',sub:'late inhibition',role:'Inhibition between beats',title:'Int-I: inhibitory units between taps',desc:'Fire after the tap, shut the others down, then fade so the next beat can start. In the paper this slow brake sets the period.',here:'77% of inhibitory units by the paper\'s rule, 25% regrouped (post hoc). Silenced: no rhythm in 12 of 12; the paper reports a rhythm survives.'},
+ {id:'inte',x:275,y:300,w:118,h:56,label:'Int-E',sub:'late excitation',role:'Spare excitation',title:'Int-E: excitatory units between taps',desc:'A small late-firing group that the paper found the rhythm can do without.',here:'18% of excitatory units by the paper\'s rule, 5% regrouped. Without it the rhythm survives at 7% of cues, or 98% regrouped (post hoc).'},
+ {id:'out',x:640,y:120,shape:'circle',r:44,label:'Output',sub:'peak = tap',role:'Readout',title:'The output unit',desc:'A weighted sum of all unit rates, trained to be a sine wave that peaks on every pulse and carries on afterwards. Each peak counts as a tap.',here:'Median interval error 0.7% across the seven trained tempos, 2 to 8 Hz.'},
+ {id:'red',x:640,y:290,w:124,h:64,label:'x, y, z',sub:'averaged model',role:'The reduction',title:'The reduced model',desc:'One variable each for Tap-E, Tap-I and Int-I. Two weights and the slowness of z were set by hand in the paper.',here:'z has a 50 ms time constant; network units have 10 ms. Reimplemented: onset at cue 0.190, fast end at 1.581.'}],
+ edges:[{from:'cue',to:'net',kind:'flow'},{from:'pulse',to:'net',kind:'flow'},{from:'net',to:'out',kind:'flow'},{from:'net',to:'red',kind:'flow'},
+  {from:'tape',to:'tape',kind:'excite'},{from:'tape',to:'tapi',kind:'excite',bend:-16},{from:'tapi',to:'tape',kind:'inhibit',bend:-16},
+  {from:'tape',to:'inti',kind:'excite',bend:-14},{from:'inti',to:'tape',kind:'inhibit',bend:-14},{from:'inti',to:'tapi',kind:'inhibit'}]});
+
+/* ---------- Try it ---------- */
+function demo(){
+  const I=+document.getElementById('cue').value,tz=+document.getElementById('tz').value,r=rmSim(I,tz),beat=r.swing>2e-3;
+  document.getElementById('cv').textContent=I.toFixed(3);document.getElementById('tv').textContent=tz.toFixed(1)+' ms';
+  document.getElementById('ro').innerHTML=r.P?`${(1000/r.P).toFixed(1)} Hz<small>one beat every ${r.P.toFixed(0)} ms</small>`:(beat?'Very slow<small>under two beats in 1.5 s</small>':'No beat<small>the model sits still</small>');
+  Kit.lines('#demo',{title:beat?'The cue sets the tempo':'No rhythm at this setting',subtitle:'Toy model, last 1.5 s of an 8 s run',xLabel:'Time (ms)',yLabel:'Model activity',markers:false,noTable:true,xDigits:0,digits:3,yMin:-0.2,yMax:0.15,xMin:0,xMax:1500,
+    series:[{name:'x: fires on the tap',x:r.t,y:r.x},{name:'z: slow inhibition',x:r.t,y:r.z}],note:'Illustrative toy, computed live. Not project data.'});
+}
+['cue','tz'].forEach(id=>document.getElementById(id).oninput=demo);
+document.querySelectorAll('button[data-cue]').forEach(b=>b.onclick=()=>{document.getElementById('cue').value=b.dataset.cue;document.getElementById('tz').value=50;demo();});
+demo();
+
+/* ---------- Reproduction ---------- */
+Kit.strip('#strip1',{start:5,labels:{warn:'Partial'},items:[
+ {verdict:'good',id:'M1',what:'The rhythm ends at cue 1.57',got:'1.581'},
+ {verdict:'good',id:'M2',what:'The rhythm starts at cue 0.19',got:'0.190'},
+ {verdict:'good',id:'M3',what:'Two-variable version: starts at 0.07, ends at 2.16',got:'0.069 and 2.164'},
+ {verdict:'good',id:'M4',what:'The slow variable must be slower than 6.6 ms',got:'6.55 ms'},
+ {verdict:'good',id:'M5',what:'Steady, rhythm, steady at cues -1, 0.5, 1.8',got:'The same three behaviours'},
+ {verdict:'warn',id:'M6',what:'Periods of 629, 113, 88, 78, 74 ms at five cues',got:'265, 112, 88, 78, 74 ms. The miss sits right next to the onset'},
+ {verdict:'warn',id:'M7',what:'Frequencies from 1 to 17 Hz',got:'0.66 to 18.7 Hz'},
+ {verdict:'good',id:'M8',what:'Three resting states below the onset, one stable',got:'Three, one stable'},
+ {verdict:'good',id:'M9',what:'x and y rise together, z follows',got:'Correlation 0.999; z lags by 7 ms'},
+ {verdict:'good',id:'M10',what:'Averaged weights alone give no tempo control',got:'Confirmed: no rhythm at any cue tested'},
+ {verdict:'warn',id:'M11',what:'A 1 ms or 0.1 ms step makes no noticeable difference',got:'Period changes by 3.4 to 5.5%; the limit was 5%'},
+ {verdict:'good',id:'M12',what:'With z frozen: a Hopf point, a saddle-node, nested cycles',got:'All three found'}]});
+Kit.strip('#strip2',{start:3,labels:{warn:'Partial'},items:[
+ {verdict:'good',id:'R1',what:'Training reaches an error of 0.13',got:'12 of 12 networks'},
+ {verdict:'good',id:'R2',what:'The network keeps all seven trained tempos',got:'Median interval error 0.7%'},
+ {verdict:'good',id:'R3',what:'It also works at cues it never saw',got:'Beats from cue 0.16 to 1.04; the paper gives 0.18 to 0.95'},
+ {verdict:'bad',id:'R4',what:'Group sizes of 86, 14, 72 and 28%',got:'82, 18, 23, 77%. The grouping rule cuts one cluster in half'},
+ {verdict:'bad',id:'R5',what:'Three components hold 61% of the variance',got:'99%: these networks are lower-dimensional'},
+ {verdict:'good',id:'R6',what:'The activity loop gets longer as the beat slows',got:'11 of 12 networks'},
+ {verdict:'bad',id:'R7',what:'The rhythm survives silencing Int-E, and narrowly Int-I',got:'Rhythm at 7% of cues without Int-E, none without Int-I'},
+ {verdict:'good',id:'R8',what:'Steady, no rhythm, at low and at high cue',got:'12 of 12 networks'},
+ {verdict:'warn',id:'R9',what:'Slow beats start where two resting states merge',got:'Merger near cue 0.16, but the amplitude test fails in all 12'},
+ {verdict:'good',id:'R10',what:'Fast beats shrink away at a Hopf point',got:'10 of 12 networks, near cue 1.04'},
+ {verdict:'bad',id:'R11',what:'The paper\'s plane holds 80 and 85% of variance',got:'94 and 96%'},
+ {verdict:'bad',id:'R12',what:'Averaged weights, such as Tap-E onto itself at 8.95',got:'1.01: same signs, much weaker'},
+ {verdict:'bad',id:'R13',what:'Firing order is steadier in inhibitory units',got:'Reversed as measured: 0.980 against 0.996'}]});
+const CYC={"c3":[0.19,0.1901,0.1901,0.1902,0.1903,0.1904,0.1905,0.1907,0.1909,0.1913,0.1917,0.1923,0.1931,0.1942,0.1956,0.1974,0.1999,0.2033,0.2077,0.2137,0.2216,0.2321,0.2462,0.2649,0.2899,0.3243,0.3587,0.3931,0.4275,0.4619,0.4963,0.5307,0.5651,0.5995,0.6339,0.6682,0.7026,0.737,0.7714,0.8058,0.8402,0.8746,0.909,0.9434,0.9778,1.0122,1.0465,1.0809,1.1153,1.1497,1.1841,1.2185,1.2529,1.2873,1.3217,1.3561,1.3905,1.4249,1.4592,1.4936,1.528,1.5624],"f3":[0.66,0.75,0.86,0.98,1.11,1.25,1.42,1.6,1.8,2.02,2.27,2.54,2.84,3.17,3.53,3.93,4.36,4.84,5.34,5.88,6.46,7.07,7.71,8.38,9.07,9.81,10.39,10.87,11.27,11.63,11.94,12.21,12.45,12.67,12.87,13.04,13.2,13.34,13.47,13.59,13.7,13.79,13.88,13.95,14.02,14.08,14.14,14.19,14.24,14.28,14.33,14.37,14.43,14.5,14.6,14.74,14.94,15.27,15.76,16.48,17.41,18.49],"c2":[0.0693,0.0693,0.0693,0.0694,0.0695,0.0696,0.0697,0.0699,0.0702,0.0705,0.071,0.0715,0.0723,0.0734,0.0748,0.0767,0.0792,0.0825,0.087,0.0929,0.1008,0.1113,0.1254,0.1442,0.1692,0.2216,0.274,0.3265,0.3789,0.4313,0.4838,0.5362,0.5886,0.641,0.6935,0.7459,0.7983,0.8508,0.9032,0.9556,1.0081,1.0605,1.1129,1.1653,1.2178,1.2702,1.3226,1.3751,1.4275,1.4799,1.5324,1.5848,1.6372,1.6897,1.7421,1.7945,1.8469,1.8994,1.9518,2.0042,2.0567,2.1091,2.1615],"f2":[0.68,0.77,0.88,1.01,1.14,1.3,1.47,1.67,1.88,2.12,2.39,2.68,3.01,3.36,3.75,4.17,4.62,5.11,5.64,6.19,6.79,7.41,8.07,8.76,9.48,10.58,11.36,11.97,12.45,12.85,13.17,13.44,13.66,13.84,13.99,14.1,14.19,14.25,14.3,14.32,14.32,14.3,14.27,14.22,14.16,14.08,13.99,13.88,13.76,13.63,13.49,13.33,13.16,12.98,12.78,12.57,12.34,12.1,11.85,11.61,11.45,11.92,17.73]};
+Kit.lines('#c_freq',{title:'The beat starts at zero frequency, then the cue speeds it up',
+  subtitle:'Reimplemented small model: frequency of the rhythm against the cue. Dashed lines mark the paper\'s onset (0.19) and fast end (1.57) for three variables',
+  xLabel:'Context cue',yLabel:'Frequency',unit:' Hz',digits:1,xDigits:3,markers:false,noTable:true,yMin:0,yMax:20,xMin:0,xMax:2.2,
+  vref:[{x:0.19,label:'onset'},{x:1.57,label:'fast end'}],
+  series:[{name:'Three variables',x:CYC.c3,y:CYC.f3},{name:'Two variables',x:CYC.c2,y:CYC.f2}],note:'Source: results/reduced.npz'});
+Kit.bars('#c_groups',{title:'Group sizes match only when phase is measured from the excitatory peak',
+  subtitle:'Share of excitatory units (Tap-E, Int-E) and of inhibitory units (Tap-I, Int-I); medians of 12 networks. The regrouped bars are post hoc',
+  yLabel:'Share of units',unit:'%',digits:0,yMin:0,yMax:100,catLabel:'Group',cats:['Tap-E','Int-E','Tap-I','Int-I'],
+  series:[{name:'Paper',values:[86,14,72,28]},{name:'Here, paper\'s rule',values:[82,18,23,77]},{name:'Here, regrouped (post hoc)',values:[95,5,75,25]}],
+  note:'Sources: results/rnn/train_adam_matched/seed*.json; checks/regrouped.json'});
+
+/* ---------- Extension A ---------- */
+const A1=[{t:'Planned groups: fragile once the training input is added',v:[[0,1,1],[.67,1,1]]},{t:'Regrouped: Int-I matters, but so does all of Tap-I',v:[[.17,.95,.42],[.17,.93,.42]]}];
+Kit.tabs('#t_a1',['Planned groups','Regrouped (post hoc)'],i=>Kit.bars('#c_a1',{title:A1[i].t,
+  subtitle:'Share of 12 tempos that kept a rhythm after a group lost its firing order; median of 12 networks',yLabel:'Share of tempos kept',digits:2,yMin:0,yMax:1,catLabel:'Group that lost its order',
+  cats:['Int-I','Random Tap-I,\nsame number','All of Tap-I'],series:[{name:'No noise',values:A1[i].v[0]},{name:'Training input added (post hoc)',values:A1[i].v[1]}],
+  note:'Source: A_mechanism/results_noise_check/summary.json'}));
+const A2=[[[0,0,.86],[0,0,0]],[[0,.86,.93],[0,0,0]]];
+Kit.tabs('#t_a2',['Cut from excitatory peak','Cut from output peak'],i=>Kit.bars('#c_a2',{title:'Order beats chance in 12 of 12 networks',
+  subtitle:'All inhibitory units averaged within groups. Share of 7 tempos that kept a rhythm; median of 12 networks, no noise',yLabel:'Share of tempos kept',digits:2,yMin:0,yMax:1,catLabel:'Number of groups',
+  cats:['1 group','4 groups','8 groups'],series:[{name:'In firing order',values:A2[i][0]},{name:'At random',values:A2[i][1]}],
+  note:'Source: A_mechanism/results_noise_check/summary.json'}));
+Kit.forest('#c_a3',{title:'Better than chance, far below the bar',
+  subtitle:'Similarity between predicted and measured shifts (1 = same shape), median of 12 networks; 95% bootstrap interval where shown. The prediction needed 0.8',
+  xLabel:'Similarity',digits:2,xMin:-0.3,xMax:1,labelWidth:150,groups:['Planned','Post hoc'],rows:[
+  {label:'Paper\'s model',est:.451,lo:.409,hi:.525,group:0,note:'9 refuted, 3 partial'},
+  {label:'Same, regrouped',est:.415,lo:.367,hi:.468,group:1,note:'11 refuted, 1 partial'},
+  {label:'Wrong population',est:-.172,group:0,note:'baseline: the model\'s curve for a different group'},
+  {label:'Shifted in phase',est:.073,group:0,note:'baseline: the model\'s curve shifted in phase'},
+  {label:'Best-fit sine',est:.884,group:0,note:'a sine wave fitted to the measured answer'},
+  {label:'Other networks',est:.991,lo:.980,hi:.993,group:0,note:'ceiling: the average measured curve of the other 11 networks'}],
+  note:'Source: A_mechanism/results/summary.json, results_regrouped/summary.json, results/e2/'});
+
+/* ---------- Extension B ---------- */
+Kit.forest('#c_b1',{title:'The paper\'s network type holds tempo more often',
+  subtitle:'EI-RNN minus each oscillator type: difference in share of trials on tempo at 45 to 50 s. 16 networks per type, 97.5% intervals. Smallest gap set to matter: 0.071',
+  xLabel:'EI-RNN minus this type',digits:3,xMin:-0.15,xMax:0.6,labelWidth:140,groups:['Planned: training noise','Secondary: no noise'],rows:[
+  {label:'HORN',est:.184,lo:.101,hi:.267,group:0,note:'supported, Holm p = 0.000016'},
+  {label:'HORN-v',est:.412,lo:.316,hi:.509,group:0,note:'supported, Holm p = 6.7e-9'},
+  {label:'HORN, no noise',est:-.009,lo:-.084,hi:.066,group:1,note:'secondary, no verdict'},
+  {label:'HORN-v, no noise',est:.330,lo:.245,hi:.416,group:1,note:'secondary, no verdict'}],
+  note:'Source: B_robustness/results/confirm/confirm_summary.json'});
+const WX=[0.5,1.5,3,6,12.5,47.5],NET=['EI-RNN','HORN','HORN-v'];
+const B=[{k:'fully trained, training noise',t:'Oscillator networks start on tempo, then drift',w:[[1,1,1,1,1,1],[1,1,1,.996,.925,.816],[1,.980,.943,.814,.661,.587]]},
+  {k:'fully trained, no noise',t:'Without noise the EI-RNN loses one tempo at once',w:[[.857,.866,.866,.866,.866,.866],[1,1,1,1,.955,.875],[1,.982,.955,.821,.661,.536]]},
+  {k:'stopped at first error 0.13, training noise',t:'Stopped early, the plain HORN drifts badly',w:[[.971,.984,.988,.988,.989,.986],[1,.980,.886,.593,.421,.339],[1,.916,.780,.691,.600,.586]]}];
+Kit.tabs('#t_b2',['Trained, noise','Trained, no noise','Stopped early'],i=>Kit.lines('#c_b2',{title:B[i].t,
+  subtitle:'Share of trials on tempo in six time windows; mean of 16 networks per type, '+B[i].k+'. Only the last window, with noise, was the planned measure',
+  xLabel:'Seconds after pulses end (log scale)',yLabel:'Share on tempo',digits:3,xLog:true,yMin:0,yMax:1.05,
+  series:NET.map((n,k)=>({name:n,x:WX,y:B[i].w[k]})),note:'Windows 0-1, 1-2, 2-4, 4-8, 10-15, 45-50 s. Source: confirm_summary.json'}));
+Kit.bars('#c_b3',{title:'Only the paper\'s network type merges two resting states',
+  subtitle:'Networks, of 8 per type, whose slowest beat starts the paper\'s way. Planned test, noise-free, stopped at first error 0.13. Unchecked',
+  yLabel:'Networks of 8',digits:0,yMin:0,yMax:8,catLabel:'Network type',cats:['EI-RNN','tanh RNN','HORN,\nposition-coupled','HORN-v'],
+  series:[{name:'Paper\'s onset',values:[6,0,0,0],notes:['the other 2: Hopf','6 Hopf, 1 other, 1 no onset in range','2 Hopf, 2 other, 4 unresolved','2 Hopf, 4 other, 2 unresolved']}],
+  note:'Source: B_robustness/results/summary.json'});
+</script></body></html>

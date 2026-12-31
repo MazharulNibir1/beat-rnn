@@ -1,0 +1,6 @@
+{
+ "full":  {"cue_lo": -1.0, "cue_hi": 2.5, "cue_step": 0.01, "settle": 6000, "record": 8000, "noisy_step": 0.01,
+           "noisy_T": 50000, "traj_T": 50000, "silence_step": 0.02, "fp_coarse": 0.1, "fp_fine": 21, "fp_starts": 24, "flow_n": 60},
+ "smoke": {"cue_lo": -0.5, "cue_hi": 2.0, "cue_step": 0.1, "settle": 1000, "record": 1500, "noisy_step": 0.1,
+           "noisy_T": 3000, "traj_T": 3000, "silence_step": 0.2, "fp_coarse": 0.5, "fp_fine": 3, "fp_starts": 4, "flow_n": 15}
+}

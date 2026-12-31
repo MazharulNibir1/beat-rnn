@@ -1,0 +1,6 @@
+0 0.15000 finite {'finite': '2e-02', 'log': 'inf', 'sqrt': 'inf'} T [559, 560, 569, 796] | below: act act act act act | rest stays above: nnnnn | T(.2,.3) [567, 355]
+1 0.14390 sqrt {'finite': '4e-01', 'log': '3e-01', 'sqrt': '2e-02'} T [14480, 5301, 1928, 926] | below: 9e-03@0Hz 6e-03@0Hz 3e-03@0Hz 6e-04@0Hz 4e-04@0Hz | rest stays above: nnnnn | T(.2,.3) [542, 346]
+2 0.16050 sqrt {'finite': '4e-01', 'log': '3e-01', 'sqrt': '8e-03'} T [13275, 5353, 2000, 866] | below: 7e-03@0Hz 3e-03@0Hz 2e-03@0Hz 1e-03@0Hz 1e-03@0Hz | rest stays above: nnnnn | T(.2,.3) [567, 353]
+3 0.14961 sqrt {'finite': '4e-01', 'log': '3e-01', 'sqrt': '2e-02'} T [10933, 4162, 1741, 857] | below: 7e-03@0Hz 5e-03@0Hz 3e-03@0Hz 2e-03@0Hz 7e-04@0Hz | rest stays above: nnnnn | T(.2,.3) [543, 353]
+4 0.15221 sqrt {'finite': '4e-01', 'log': '3e-01', 'sqrt': '1e-02'} T [12947, 5094, 1947, 853] | below: 6e-03@0Hz 3e-03@0Hz 1e-03@0Hz 1e-03@0Hz 1e-03@0Hz | rest stays above: nnnnn | T(.2,.3) [538, 345]
+5 0.15292 sqrt {'finite': '4e-01', 'log': '3e-01', 'sqrt': '1e-02'} T [14666, 5934, 2241, 930] | below: 5e-03@0Hz 3e-03@0Hz 2e-03@0Hz 9e-04@0Hz 5e-04@0Hz | rest stays above: nnnnn | T(.2,.3) [553, 344]

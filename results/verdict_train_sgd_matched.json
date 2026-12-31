@@ -1,0 +1,106 @@
+[
+ {
+  "id": "R1",
+  "claim": "Validation RMSE",
+  "paper": "0.13",
+  "ours": "best per seed: 0.331 [0.330, 0.332]",
+  "status": "not reproduced",
+  "note": "0/5 trained seeds reach 0.13"
+ },
+ {
+  "id": "R2",
+  "claim": "Tempo kept in continuation, 7 tempi (median ITI error)",
+  "paper": "~11% at 5 Hz",
+  "ours": "n/a",
+  "status": "not testable",
+  "note": "no network reached the target RMSE; not a failed test"
+ },
+ {
+  "id": "R3",
+  "claim": "Interpolates and extrapolates (oscillating cue range)",
+  "paper": "0.18 to 0.95",
+  "ours": "n/a",
+  "status": "not testable",
+  "note": "no network reached the target RMSE; not a failed test"
+ },
+ {
+  "id": "R4",
+  "claim": "Unit groups Tap-E, Int-E, Tap-I, Int-I",
+  "paper": "86, 14, 72, 28%",
+  "ours": "n/a",
+  "status": "not testable",
+  "note": "no network reached the target RMSE; not a failed test"
+ },
+ {
+  "id": "R5",
+  "claim": "Variance in top 3 PCs of the rates",
+  "paper": "61%",
+  "ours": "n/a",
+  "status": "not testable",
+  "note": "no network reached the target RMSE; not a failed test"
+ },
+ {
+  "id": "R6",
+  "claim": "Circumference mean and SD rise with period (Spearman)",
+  "paper": "qualitative",
+  "ours": "n/a",
+  "status": "not testable",
+  "note": "no network reached the target RMSE; not a failed test"
+ },
+ {
+  "id": "R7",
+  "claim": "Silencing: share of cues still oscillating without Int-E / Tap-E / Tap-I / Int-I",
+  "paper": "most / 0 / 0 / narrow",
+  "ours": "n/a",
+  "status": "not testable",
+  "note": "no network reached the target RMSE; not a failed test"
+ },
+ {
+  "id": "R8",
+  "claim": "Steady state at low and high cue",
+  "paper": "all of -0.5, -0.2, 1.5, 2.0",
+  "ours": "n/a",
+  "status": "not testable",
+  "note": "no network reached the target RMSE; not a failed test"
+ },
+ {
+  "id": "R9",
+  "claim": "Low-cue onset through a saddle-node",
+  "paper": "cue 0.18",
+  "ours": "n/a",
+  "status": "not testable",
+  "note": "no network reached the target RMSE; not a failed test"
+ },
+ {
+  "id": "R10",
+  "claim": "High-cue end through a Hopf",
+  "paper": "cue ~0.95",
+  "ours": "n/a",
+  "status": "not testable",
+  "note": "no network reached the target RMSE; not a failed test"
+ },
+ {
+  "id": "R11",
+  "claim": "Variance in the Fig 5 plane, 2 and 3 PCs",
+  "paper": "80%, 85%",
+  "ours": "n/a",
+  "status": "not testable",
+  "note": "no network reached the target RMSE; not a failed test"
+ },
+ {
+  "id": "R12",
+  "claim": "Group-averaged weights W_kj",
+  "paper": "xx 8.949, xy -7.4, xz -2.952, yx 9.123, yy -7.386, yz -3.072, zx 8.935, zy -7.817, zz -2.599",
+  "ours": "n/a",
+  "status": "not testable",
+  "note": "no network reached the target RMSE; not a failed test"
+ },
+ {
+  "id": "R13",
+  "claim": "Firing order across tempi better preserved in I than E (circular corr.)",
+  "paper": "qualitative",
+  "ours": "n/a",
+  "status": "not testable",
+  "note": "no network reached the target RMSE; not a failed test"
+ }
+]

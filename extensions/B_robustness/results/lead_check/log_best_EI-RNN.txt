@@ -1,0 +1,3 @@
+EI-RNN  best    clean         : right [49, 49, 49, 49, 49, 49] of 56; 45-50s by cue [1, 8, 8, 8, 8, 8, 8]
+EI-RNN  best    mean only     : right [56, 56, 56, 56, 56, 56] of 56; 45-50s by cue [8, 8, 8, 8, 8, 8, 8]
+EI-RNN  best    training noise: right [56, 56, 56, 56, 56, 56] of 56; 45-50s by cue [8, 8, 8, 8, 8, 8, 8]

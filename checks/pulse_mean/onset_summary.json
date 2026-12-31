@@ -1,0 +1,83 @@
+{
+ "zero": {
+  "beat_starts_as_quiet_vanishes": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   8,
+   9,
+   10,
+   11
+  ],
+  "beat_starts_earlier": [
+   0,
+   6,
+   7
+  ],
+  "beat_starts_later": [],
+  "periods_just_above": [
+   795.5,
+   1057.7857142857142,
+   2438.0
+  ],
+  "n_periods": 12,
+  "complex_pair_high": 12,
+  "end_minus_hopf": [
+   0.015,
+   0.015,
+   0.045,
+   0.11,
+   0.015,
+   0.015,
+   0.045,
+   0.005,
+   0.14,
+   0.025,
+   0.035,
+   -0.005
+  ]
+ },
+ "mean": {
+  "beat_starts_as_quiet_vanishes": [
+   4,
+   8,
+   9
+  ],
+  "beat_starts_earlier": [
+   1,
+   2,
+   3,
+   6
+  ],
+  "beat_starts_later": [
+   0,
+   5,
+   7,
+   10,
+   11
+  ],
+  "periods_just_above": [
+   412.22222222222223,
+   488.8666666666667,
+   656.6363636363636
+  ],
+  "n_periods": 7,
+  "complex_pair_high": 12,
+  "end_minus_hopf": [
+   0.035,
+   0.005,
+   0.075,
+   0.14,
+   -0.005,
+   0.015,
+   0.055,
+   -0.005,
+   0.125,
+   0.015,
+   0.025,
+   0.025
+  ]
+ }
+}

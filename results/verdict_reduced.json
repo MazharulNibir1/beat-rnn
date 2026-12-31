@@ -1,0 +1,98 @@
+[
+ {
+  "id": "M1",
+  "claim": "Hopf, 3-variable model (I_cc)",
+  "paper": "1.57",
+  "ours": "1.5812",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "id": "M2",
+  "claim": "Onset, 3-variable model (I_cc)",
+  "paper": "0.19",
+  "ours": "0.1899",
+  "status": "reproduced",
+  "note": "stable cycle first found at 0.1899"
+ },
+ {
+  "id": "M3",
+  "claim": "2-variable model: onset, Hopf (I_cc)",
+  "paper": "0.07, 2.16",
+  "ours": "0.0692, 2.1640",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "id": "M4",
+  "claim": "Hopf in tau_z at I_cc = 0.5",
+  "paper": "6.6 ms",
+  "ours": "6.554 ms",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "id": "M5",
+  "claim": "Behaviour at I_cc = -1 / 0.5 / 1.8",
+  "paper": "steady / oscillating / steady",
+  "ours": "steady / oscillating / steady",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "id": "M6",
+  "claim": "Periods at I_cc 0.197, 0.3, 0.5, 0.8, 1.2 (ms)",
+  "paper": "629, 113, 88, 78, 74",
+  "ours": "265, 112, 88, 78, 74",
+  "status": "partial",
+  "note": "1-ms Euler, as in the paper; accurate integration gives 260, 107, 84, 74, 70"
+ },
+ {
+  "id": "M7",
+  "claim": "Frequency range (Hz)",
+  "paper": "1 to 17",
+  "ours": "0.66 to 18.7",
+  "status": "partial",
+  "note": "maximum with accurate integration 18.5"
+ },
+ {
+  "id": "M8",
+  "claim": "Fixed points below onset (all / stable)",
+  "paper": "3 / 1",
+  "ours": "3 / 1",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "id": "M9",
+  "claim": "x, y synchronous and z lags",
+  "paper": "qualitative",
+  "ours": "corr 0.999, z lags 7 ms",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "id": "M10",
+  "claim": "Un-tuned weights: no cue dependence",
+  "paper": "qualitative",
+  "ours": "no change of stability; no oscillation at any cue tested",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "id": "M11",
+  "claim": "dt = 1 vs 0.1 ms changes little",
+  "paper": "\"not noticeably\"",
+  "ours": "period differs by 3.4%, 4.3%, 4.9%, 5.5%",
+  "status": "partial",
+  "note": "at I_cc 0.3, 0.5, 0.8, 1.2"
+ },
+ {
+  "id": "M12",
+  "claim": "Frozen z: Hopf, saddle-node, nested cycles",
+  "paper": "stable cycle x ~ -0.02 to 0.29",
+  "ours": "Hopf at z 0.0062; fold at z 0.0135, -0.0211; stable cycle x -0.016 to 0.324, unstable 0.073 to 0.229",
+  "status": "reproduced",
+  "note": ""
+ }
+]

@@ -1,0 +1,19 @@
+{
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "optimizer": "sgd",
+ "lr": 0.01,
+ "iters": 40000,
+ "check_every": 250,
+ "batch": 20,
+ "max_grad_norm": 1.0,
+ "lambda_omega": 2.0,
+ "target_rmse": 0.13,
+ "val_seed": 22,
+ "analyse": "matched"
+}

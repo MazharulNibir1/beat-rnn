@@ -1,0 +1,2 @@
+{"seeds": [0, 1], "optimizer": "adam", "lr": 0.001, "iters": 800, "batch": 20, "max_grad_norm": 1.0, "lambda_omega": 2.0,
+ "check_every": 100, "target_rmse": 0.13, "val_seed": 22, "analyse": "best"}

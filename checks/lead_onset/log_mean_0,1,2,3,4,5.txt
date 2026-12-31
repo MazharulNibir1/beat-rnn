@@ -1,0 +1,6 @@
+0 0.12091 undetermined {'finite': '4e-02', 'log': '6e-02', 'sqrt': '7e-02'} T [672, 674, 732, 562] | below: 3e-03@1Hz 1e-03@1Hz 1e-03@1Hz 1e-03@1Hz 1e-03@1Hz | rest stays above: YYnnn | T(.2,.3) [483, 335]
+1 0.08314 finite {'finite': '7e-04', 'log': '6e-04', 'sqrt': '6e-04'} T [397, 397, 396, 397] | below: -2e-04@3Hz -2e-04@3Hz -2e-04@3Hz -2e-04@3Hz -2e-04@3Hz | rest stays above: nnnnn | T(.2,.3) [475, 328]
+2 0.09165 finite {'finite': '4e-03', 'log': 'inf', 'sqrt': 'inf'} T [452, 453, 457, 472] | below: 2e-03@2Hz 2e-03@2Hz 2e-03@2Hz 2e-03@2Hz 2e-03@2Hz | rest stays above: YYYnn | T(.2,.3) [472, 329]
+3 0.08656 finite {'finite': '1e-03', 'log': 'inf', 'sqrt': 'inf'} T [399, 399, 402, 418] | below: 2e-03@3Hz 5e-04@2Hz 5e-04@2Hz 5e-04@2Hz 5e-04@2Hz | rest stays above: YYnnn | T(.2,.3) [494, 337]
+4 0.10801 finite {'finite': '1e-02', 'log': '1e-02', 'sqrt': '2e-02'} T [490, 494, 495, 467] | below: act act act act act | rest stays above: nnnnn | T(.2,.3) [471, 330]
+5 0.14866 finite {'finite': '8e-03', 'log': 'inf', 'sqrt': 'inf'} T [451, 452, 454, 510] | below: 6e-04@2Hz 6e-04@2Hz 6e-04@2Hz 6e-04@2Hz 6e-04@2Hz | rest stays above: YYYYY | T(.2,.3) [479, 329]

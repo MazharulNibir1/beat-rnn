@@ -1,0 +1,4 @@
+EI-RNN  matched clean         : right [42, 42, 42, 42, 42, 42] of 56; 45-50s by cue [0, 2, 8, 8, 8, 8, 8]
+EI-RNN  matched mean only     : right [55, 55, 55, 55, 55, 55] of 56; 45-50s by cue [7, 8, 8, 8, 8, 8, 8]
+EI-RNN  matched training noise: right [56, 56, 55, 55, 56, 56] of 56; 45-50s by cue [8, 8, 8, 8, 8, 8, 8]
+EI-RNN  best    clean         : right [49, 49, 49, 49, 49, 49] of 56; 45-50s by cue [1, 8, 8, 8, 8, 8, 8]

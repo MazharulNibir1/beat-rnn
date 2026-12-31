@@ -1,0 +1,1 @@
+{"cwd": "./extensions/B_robustness", "cmd": "export TMPDIR=/tmp TORCHINDUCTOR_CACHE_DIR=/tmp/inductor; ./.venv/bin/python -W ignore confirm_tempo.py train HORN 0", "mem_gb": 11, "ram_gb": 3, "priority": 9, "after": []}
